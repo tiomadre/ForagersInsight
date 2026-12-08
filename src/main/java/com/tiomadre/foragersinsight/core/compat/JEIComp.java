@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.core.compat;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import com.tiomadre.foragersinsight.core.compat.jei.DiffusingRecipeCategory;
 import com.tiomadre.foragersinsight.core.registry.FIBlocks;
@@ -33,7 +35,10 @@ public class JEIComp implements IModPlugin {
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
-        registration.addRecipes(DIFFUSING, FIDiffusingRecipes.all());
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        if (connection != null) {
+            registration.addRecipes(DIFFUSING, FIDiffusingRecipes.loadedRecipes(connection.getRecipeManager()));
+        }
     }
 
     @Override

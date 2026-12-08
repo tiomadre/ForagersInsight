@@ -1,9 +1,9 @@
 package com.tiomadre.foragersinsight.common.block;
 
+import net.minecraftforge.registries.ForgeRegistries;
 import com.tiomadre.foragersinsight.common.block.entity.DiffuserBlockEntity;
 import com.tiomadre.foragersinsight.data.server.recipes.FIDiffusingRecipes;
 import com.tiomadre.foragersinsight.core.registry.FIBlockEntityTypes;
-import com.tiomadre.foragersinsight.core.registry.FIParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -221,22 +221,12 @@ public class DiffuserBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     private @Nullable SimpleParticleType getScentParticleType(FIDiffusingRecipes scent) {
-        if (scent == FIDiffusingRecipes.ROSEY.get() || scent == FIDiffusingRecipes.ROSEY_II.get()) {
-            return FIParticleTypes.ROSE_SCENT.get();
+        if (scent.particle() == null) {
+            return null;
         }
-        if (scent == FIDiffusingRecipes.CONIFEROUS.get() || scent == FIDiffusingRecipes.CONIFEROUS_II.get()) {
-            return FIParticleTypes.CONIFEROUS_SCENT.get();
-        }
-        if (scent == FIDiffusingRecipes.FLORAL.get()) {
-            return FIParticleTypes.FLORAL_SCENT.get();
-        }
-        if(scent ==  FIDiffusingRecipes.FLORAL_II.get()) {
-            return FIParticleTypes.FLORAL_II_SCENT.get();
-        }
-        if (scent == FIDiffusingRecipes.FOUL.get() || scent == FIDiffusingRecipes.FOUL_II.get()) {
-            return FIParticleTypes.FOUL_SCENT.get();
-        }
-        return null;
+        return ForgeRegistries.PARTICLE_TYPES.getValue(scent.particle()) instanceof SimpleParticleType particle
+                ? particle
+                : null;
     }
 
     @Override

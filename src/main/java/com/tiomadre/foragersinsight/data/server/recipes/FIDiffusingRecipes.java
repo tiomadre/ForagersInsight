@@ -1,5 +1,17 @@
 package com.tiomadre.foragersinsight.data.server.recipes;
 
+import com.tiomadre.foragersinsight.common.block.entity.DiffuserBlockEntity;
+import com.tiomadre.foragersinsight.core.registry.FIRecipeSerializers;
+import com.google.gson.JsonObject;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+import java.util.function.Consumer;
 import com.google.common.base.Suppliers;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import com.tiomadre.foragersinsight.core.registry.FIBlocks;
@@ -23,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 @SuppressWarnings("ALL")
-public final class FIDiffusingRecipes {
+public final class FIDiffusingRecipes implements Recipe<Container> {
     public static final int STANDARD_DURATION = 12000;
     public static final TextColor RADIUS_ACCENT_COLOR = TextColor.fromRgb(0xfabf29);
     public static final TextColor DURATION_ACCENT_COLOR = TextColor.fromRgb(0xc2daaf);
@@ -43,7 +55,7 @@ public final class FIDiffusingRecipes {
             () -> new MobEffectInstance(MobEffects.REGENERATION, 200, 0),
             0);
     public static final Supplier<FIDiffusingRecipes> ROSEY_II = register(
-            "rosey",
+            "rosey_ii",
             repeated(FIBlocks.DENSE_ROSE_PETAL_MAT, 1, 3),
             ForagersInsight.rl("textures/scents/rosey_ii.png"),
             "foragersinsight.diffuser.rosey_ii",
@@ -63,7 +75,7 @@ public final class FIDiffusingRecipes {
             () -> new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 500, 0),
             2);
     public static final Supplier<FIDiffusingRecipes> CONIFEROUS_II = register(
-            "coniferous",
+            "coniferous_ii",
             repeated(FIBlocks.DENSE_SPRUCE_TIP_MAT, 1, 3),
             ForagersInsight.rl("textures/scents/coniferous_ii.png"),
             "foragersinsight.diffuser.coniferous_ii",
@@ -124,36 +136,61 @@ public final class FIDiffusingRecipes {
     private final ResourceLocation id;
     private final List<IngredientCount> ingredients;
     private final ResourceLocation icon;
-    private final int totalItemCount;
+    private final ResourceLocation particle;
     private final String translationKey;
     private final String descriptionKey;
     private final double radius;
     private final Supplier<MobEffectInstance> effectSupplier;
     private final int networkId;
 
-    private FIDiffusingRecipes(ResourceLocation id, List<IngredientCount> ingredients, ResourceLocation icon,
+    FIDiffusingRecipes(ResourceLocation id, List<IngredientCount> ingredients, ResourceLocation icon,
+                       ResourceLocation particle,
                                String translationKey, String descriptionKey, double radius, Supplier<MobEffectInstance> effectSupplier, int networkId) {
 
         this.id = Objects.requireNonNull(id, "id");
         this.ingredients = List.copyOf(ingredients);
         this.icon = Objects.requireNonNull(icon, "icon");
-        this.totalItemCount = this.ingredients.stream().mapToInt(IngredientCount::count).sum();
+        this.particle = particle;
         this.translationKey = Objects.requireNonNull(translationKey, "translationKey");
         this.descriptionKey = Objects.requireNonNull(descriptionKey, "descriptionKey");
         this.radius = radius;
         this.effectSupplier = Objects.requireNonNull(effectSupplier, "effectSupplier");
         this.networkId = networkId;
-        ALL.add(this);
-        BY_ID.put(this.id, this);
+
     }
     private static @NotNull Supplier<FIDiffusingRecipes> register(String name, List<IngredientCount> ingredients, ResourceLocation icon,
                                                                   String translationKey, String descriptionKey, double radius, Supplier<MobEffectInstance> effectSupplier, int networkId) {
 
-        Supplier<FIDiffusingRecipes> supplier = Suppliers.memoize(() -> new FIDiffusingRecipes(ForagersInsight.rl(name), ingredients,
-                icon, translationKey, descriptionKey, radius, effectSupplier, networkId));REGISTERED.add(supplier);
+        Supplier<FIDiffusingRecipes> supplier = Suppliers.memoize(() -> {
+            ResourceLocation id = ForagersInsight.rl(name);
+            ResourceLocation particle = ForagersInsight.rl(switch (networkId) {
+                case 0, 1 -> "rose_scent";
+                case 2, 3 -> "coniferous_scent";
+                case 4 -> "floral_scent";
+                case 5 -> "floral_ii_scent";
+                default -> "foul_scent";
+            });
+            FIDiffusingRecipes recipe = new FIDiffusingRecipes(id, ingredients, icon, particle,
+                    translationKey, descriptionKey, radius, effectSupplier, networkId);
+            ALL.add(recipe);
+            BY_ID.put(id, recipe);
+            return recipe;
+        });
+        REGISTERED.add(supplier);
         return supplier;
     }
 
+    public ResourceLocation particle() {
+        return this.particle;
+    }
+
+    String translationKey() {
+        return this.translationKey;
+    }
+
+    String descriptionKey() {
+        return this.descriptionKey;
+    }
 
     private static List<IngredientCount> repeated(Supplier<? extends ItemLike> item, int count, int times) {
         List<IngredientCount> entries = new ArrayList<>(times);
@@ -225,45 +262,28 @@ public final class FIDiffusingRecipes {
     }
 
     public boolean matches(List<? extends ItemStack> stacks) {
-        if (this.ingredients.isEmpty()) {
-            return false;
-        }
-        int[] remaining = new int[this.ingredients.size()];
-        for (int i = 0; i < this.ingredients.size(); i++) {
-            remaining[i] = this.ingredients.get(i).count();
+        List<? extends ItemStack> inputs = stacks.stream().filter(stack -> !stack.isEmpty()).toList();
+        return !this.ingredients.isEmpty() && inputs.size() == this.ingredients.size()
+                && matchInputs(inputs, 0, 0);
+    }
+
+    private boolean matchInputs(List<? extends ItemStack> inputs, int index, int usedSlots) {
+        if (index == this.ingredients.size()) {
+            return true;
         }
 
-        int totalItems = 0;
-        for (ItemStack stack : stacks) {
-            if (stack.isEmpty()) continue;
-
-            totalItems += stack.getCount();
-            boolean matched = false;
-            for (int i = 0; i < this.ingredients.size(); i++) {
-                IngredientCount ingredient = this.ingredients.get(i);
-                if (remaining[i] <= 0) {
-                    continue;
-                }
-                if (ingredient.ingredient().test(stack)) {
-                    if (stack.getCount() > remaining[i]) {
-                        continue;
-                    }
-                    remaining[i] -= stack.getCount();
-                    matched = true;
-                    break;
-                }
-            }
-            if (!matched) return false;
-        }
-        if (totalItems != this.totalItemCount) {
-            return false;
-        }
-        for (int r : remaining) {
-            if (r != 0) {
-                return false;
+        IngredientCount ingredient = this.ingredients.get(index);
+        for (int slot = 0; slot < inputs.size(); slot++) {
+            int slotFlag = 1 << slot;
+            ItemStack stack = inputs.get(slot);
+            if ((usedSlots & slotFlag) == 0
+                    && stack.getCount() == ingredient.count()
+                    && ingredient.ingredient().test(stack)
+                    && matchInputs(inputs, index + 1, usedSlots | slotFlag)) {
+                return true;
             }
         }
-        return true;
+        return false;
     }
 
     public static final class IngredientCount {
@@ -309,19 +329,100 @@ public final class FIDiffusingRecipes {
         }
     }
 
-    public static Optional<FIDiffusingRecipes> findMatch(List<? extends ItemStack> stacks) {
-        if (stacks == null || stacks.isEmpty()) {
+    public static List<FIDiffusingRecipes> loadedRecipes(RecipeManager manager) {
+        return manager.getAllRecipesFor(FIRecipeSerializers.DIFFUSING_TYPE.get()).stream()
+                .sorted(Comparator.comparing(recipe -> recipe.id().toString()))
+                .toList();
+    }
+
+    public static Optional<FIDiffusingRecipes> findMatch(Level level, List<? extends ItemStack> stacks) {
+        if (level == null) {
             return Optional.empty();
         }
-
-        for (FIDiffusingRecipes scent : ALL) {
-            if (scent.matches(stacks)) {
-                return Optional.of(scent);
-            }
-        }
-
-        return Optional.empty();
+        return loadedRecipes(level.getRecipeManager()).stream()
+                .filter(recipe -> recipe.matches(stacks))
+                .findFirst();
     }
+
+    @Override
+    public boolean matches(Container container, Level level) {
+        int slots = DiffuserBlockEntity.INPUT_SLOT_COUNT;
+        if (container.getContainerSize() < slots) {
+            return false;
+        }
+        List<ItemStack> inputs = new ArrayList<>(slots);
+        for (int slot = 0; slot < slots; slot++) {
+            inputs.add(container.getItem(slot));
+        }
+        return this.matches(inputs);
+    }
+
+    @Override
+    public ItemStack assemble(Container container, RegistryAccess registries) {
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    public ItemStack getResultItem(RegistryAccess registries) {
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    public boolean canCraftInDimensions(int width, int height) {
+        return false;
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
+    public ResourceLocation getId() {
+        return this.id;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return FIRecipeSerializers.DIFFUSING.get();
+    }
+
+    @Override
+    public RecipeType<?> getType() {
+        return FIRecipeSerializers.DIFFUSING_TYPE.get();
+    }
+
+    public static void buildRecipes(Consumer<FinishedRecipe> consumer) {
+        for (FIDiffusingRecipes recipe : all()) {
+            consumer.accept(new FinishedRecipe() {
+                @Override
+                public void serializeRecipeData(JsonObject json) {
+                    FIDiffusingRecipeSerializer.writeRecipe(json, recipe);
+                }
+
+                @Override
+                public ResourceLocation getId() {
+                    return recipe.id();
+                }
+
+                @Override
+                public RecipeSerializer<?> getType() {
+                    return recipe.getSerializer();
+                }
+
+                @Override
+                public JsonObject serializeAdvancement() {
+                    return null;
+                }
+
+                @Override
+                public ResourceLocation getAdvancementId() {
+                    return null;
+                }
+            });
+        }
+    }
+
     public static List<FIDiffusingRecipes> all() {
         bootstrap();
         return List.copyOf(ALL);

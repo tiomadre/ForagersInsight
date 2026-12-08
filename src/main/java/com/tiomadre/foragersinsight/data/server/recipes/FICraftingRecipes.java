@@ -20,6 +20,8 @@ import static net.minecraft.world.item.Items.*;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.common.Tags;
+import net.minecraftforge.common.crafting.ConditionalRecipe;
+import net.minecraftforge.common.crafting.conditions.FalseCondition;
 import net.minecraftforge.data.event.GatherDataEvent;
 import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.tag.ForgeTags;
@@ -68,11 +70,6 @@ public class FICraftingRecipes extends BlueprintRecipeProvider {
                 .requires(SWEET_BERRIES).requires(POPPY_SEED_BAGEL.get()).requires(ModItems.BACON.get())
                 .requires(ModItems.FRIED_EGG.get()).requires(SWEET_BERRIES)
                 .unlockedBy("has_poppy_seed", has(POPPY_SEEDS.get())).save(consumer);
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, RABBIT_STEW)
-                .requires(BAKED_POTATO).requires(COOKED_RABBIT_LEG.get()).requires(FITags.ItemTag.ROOTS)
-                .requires(FITags.ItemTag.MUSHROOM).requires(BOWL)
-                .unlockedBy("has_raw_rabbit_leg", has(RAW_RABBIT_LEG.get()))
-                .save(consumer, new ResourceLocation(ForagersInsight.MOD_ID, "stew_from_rabbit_leg"));
         //Nourishment
 
         //Salads
@@ -524,6 +521,7 @@ public class FICraftingRecipes extends BlueprintRecipeProvider {
         this.storageRecipes(consumer, RecipeCategory.MISC, FIItems.TINDER_CONK.get(), RecipeCategory.DECORATIONS, TINDER_CONK_CRATE.get());
 
         FICookingRecipes.buildRecipes(consumer);
+        FIDiffusingRecipes.buildRecipes(consumer);
         FICrushandCutRecipes.buildRecipes(consumer);
     }
     private void addVanillaOverrides(Consumer<FinishedRecipe> consumer) {
@@ -577,9 +575,51 @@ public class FICraftingRecipes extends BlueprintRecipeProvider {
                 .requires(BOWL)
                 .unlockedBy("has_mushroom", has(FITags.ItemTag.MUSHROOM))
                 .save(consumer, new ResourceLocation("minecraft", "suspicious_stew"));
+        //Rabbit Stew
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, RABBIT_STEW)
+                .group("rabbit_stew")
+                .requires(BAKED_POTATO)
+                .requires(Ingredient.of(COOKED_RABBIT, COOKED_RABBIT_LEG.get()))
+                .requires(BOWL)
+                .requires(FITags.ItemTag.ROOTS)
+                .requires(Ingredient.of(FITags.ItemTag.MUSHROOM))
+                .unlockedBy("has_cooked_rabbit", has(COOKED_RABBIT))
+                .unlockedBy("has_cooked_rabbit_leg", has(COOKED_RABBIT_LEG.get()))
+                .save(consumer, new ResourceLocation("minecraft", "rabbit_stew_from_brown_mushroom"));
+
+        ResourceLocation redMushroomStew = new ResourceLocation("minecraft", "rabbit_stew_from_red_mushroom");
+        ConditionalRecipe.builder()
+                .addCondition(FalseCondition.INSTANCE)
+                .addRecipe(recipe -> ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, RABBIT_STEW)
+                        .requires(COOKED_RABBIT)
+                        .requires(CARROT)
+                        .requires(BAKED_POTATO)
+                        .requires(RED_MUSHROOM)
+                        .requires(BOWL)
+                        .unlockedBy("has_cooked_rabbit", has(COOKED_RABBIT))
+                        .save(recipe, redMushroomStew))
+                .build(consumer, redMushroomStew);
+
 
     }
     private void addFarmersDelightOverrides(Consumer<FinishedRecipe> consumer) {
+    //Barbecue Stick
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.BARBECUE_STICK.get())
+                .requires(ForgeTags.CROPS_TOMATO)
+                .requires(ForgeTags.CROPS_ONION)
+                .requires(Ingredient.fromValues(Stream.of(
+                        new Ingredient.TagValue(ForgeTags.COOKED_BEEF),
+                        new Ingredient.TagValue(ForgeTags.COOKED_PORK),
+                        new Ingredient.TagValue(ForgeTags.COOKED_CHICKEN),
+                        new Ingredient.TagValue(ForgeTags.COOKED_MUTTON),
+                        new Ingredient.TagValue(ForgeTags.COOKED_FISHES),
+                        new Ingredient.ItemValue(COOKED_RABBIT.getDefaultInstance()),
+                        new Ingredient.ItemValue(COOKED_RABBIT_LEG.get().getDefaultInstance())
+                )))
+                .requires(STICK)
+                .unlockedBy("has_tomato", has(ModItems.TOMATO.get()))
+                .unlockedBy("has_onion", has(ModItems.ONION.get()))
+                .save(consumer, new ResourceLocation("farmersdelight", "barbecue_stick"));
     //Wheat Dough
         net.minecraftforge.common.crafting.ConditionalRecipe.builder()
                 .addCondition(new net.minecraftforge.common.crafting.conditions.ModLoadedCondition("farmersdelight"))
@@ -604,7 +644,7 @@ public class FICraftingRecipes extends BlueprintRecipeProvider {
                         .unlockedBy("has_wheat", has(Items.WHEAT))
                         .save(r))
                 .build(consumer, new ResourceLocation("farmersdelight", "pie_crust"));
-        // Honey Cookie (shapeless)
+    // Honey Cookie (shapeless)
         net.minecraftforge.common.crafting.ConditionalRecipe.builder()
                 .addCondition(new net.minecraftforge.common.crafting.conditions.ModLoadedCondition("farmersdelight"))
                 .addRecipe(r -> ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.HONEY_COOKIE.get(), 8)
@@ -615,7 +655,7 @@ public class FICraftingRecipes extends BlueprintRecipeProvider {
                         .save(r))
                 .build(consumer, new ResourceLocation("farmersdelight", "honey_cookie"));
 
-// Sweet Berry Cookie (shapeless)
+    // Sweet Berry Cookie (shapeless)
         net.minecraftforge.common.crafting.ConditionalRecipe.builder()
                 .addCondition(new net.minecraftforge.common.crafting.conditions.ModLoadedCondition("farmersdelight"))
                 .addRecipe(r -> ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.SWEET_BERRY_COOKIE.get(), 8)
@@ -625,7 +665,7 @@ public class FICraftingRecipes extends BlueprintRecipeProvider {
                         .unlockedBy("has_sweet_berries", has(SWEET_BERRIES))
                         .save(r))
                 .build(consumer, new ResourceLocation("farmersdelight", "sweet_berry_cookie"));
-// Chocolate Pie
+    // Chocolate Pie
         net.minecraftforge.common.crafting.ConditionalRecipe.builder()
                 .addCondition(new net.minecraftforge.common.crafting.conditions.ModLoadedCondition("farmersdelight"))
                 .addRecipe(r -> ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, ModItems.CHOCOLATE_PIE.get())
@@ -639,7 +679,7 @@ public class FICraftingRecipes extends BlueprintRecipeProvider {
                         .unlockedBy("has_cocoa_beans", has(COCOA_BEANS))
                         .save(r))
                 .build(consumer, new ResourceLocation("farmersdelight", "chocolate_pie"));
-// Apple Pie
+    // Apple Pie
         net.minecraftforge.common.crafting.ConditionalRecipe.builder()
                 .addCondition(new net.minecraftforge.common.crafting.conditions.ModLoadedCondition("farmersdelight"))
                 .addRecipe(r -> ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, ModItems.APPLE_PIE.get())

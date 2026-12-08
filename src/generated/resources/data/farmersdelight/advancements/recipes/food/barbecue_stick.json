@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_raw_rabbit_leg": {
+    "has_onion": {
       "conditions": {
         "items": [
           {
             "items": [
-              "foragersinsight:raw_rabbit_leg"
+              "farmersdelight:onion"
             ]
           }
         ]
@@ -15,20 +15,33 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "foragersinsight:stew_from_rabbit_leg"
+        "recipe": "farmersdelight:barbecue_stick"
       },
       "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_tomato": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:tomato"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "requirements": [
     [
-      "has_raw_rabbit_leg",
+      "has_tomato",
+      "has_onion",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "foragersinsight:stew_from_rabbit_leg"
+      "farmersdelight:barbecue_stick"
     ]
   },
   "sends_telemetry_event": false

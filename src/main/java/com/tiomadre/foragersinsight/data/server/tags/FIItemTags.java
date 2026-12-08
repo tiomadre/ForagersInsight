@@ -57,6 +57,7 @@ public class FIItemTags extends ItemTagsProvider {
         this.tag(CROPS).addTags(APPLE,POPPY_SEEDS,ACORN,WHEAT,COCOA,ROOTS,MUSHROOM,LILAC).add(FIItems.TINDER_CONK.get());
         //Food
         this.tag(BLEWIT_STUFFING).addTags(SEEDS,NUTS,VEGETABLES,RAW_MEATS,RAW_FISHES);
+        this.tag(ItemTags.create(new ResourceLocation("forge", "raw_meat"))).add(FIItems.RAW_RABBIT_LEG.get());
 
         // Handbasket support tags
         this.tag(RAW_MEATS).add(Items.RABBIT, Items.CHICKEN, Items.PORKCHOP, Items.BEEF, Items.MUTTON, FIItems.RAW_RABBIT_LEG.get())

@@ -1,0 +1,24 @@
+{
+  "type": "foragersinsight:diffusing",
+  "description": "foragersinsight.diffuser.floral_ii.description",
+  "effect": {
+    "amplifier": 1,
+    "duration": 2000,
+    "id": "foragersinsight:bloom"
+  },
+  "icon": "foragersinsight:textures/scents/floral_ii.png",
+  "ingredients": [
+    {
+      "item": "foragersinsight:dense_rose_petals"
+    },
+    {
+      "item": "foragersinsight:dense_lilac_blooms"
+    },
+    {
+      "item": "foragersinsight:dense_roselle_petals"
+    }
+  ],
+  "name": "foragersinsight.diffuser.floral_ii",
+  "particle": "foragersinsight:floral_ii_scent",
+  "radius": 12.0
+}

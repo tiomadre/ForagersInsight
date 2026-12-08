@@ -238,20 +238,23 @@ public class FICookingRecipes {
                 .unlockedByAnyIngredient(Items.WHEAT_SEEDS)
                 .setRecipeBookTab(CookingPotRecipeBookTab.DRINKS)
                 .save(consumer);
-        //Other
-        buildAuspiciousStewRecipe(consumer, ROSE_PETALS.get(), MobEffects.REGENERATION, "auspicious_stew_from_rose_petals");
-        buildAuspiciousStewRecipe(consumer, ROSELLE_PETALS.get(), MobEffects.DAMAGE_RESISTANCE, "auspicious_stew_from_roselle_petals");
-        buildAuspiciousStewRecipe(consumer, SPRUCE_TIPS.get(), MobEffects.HEALTH_BOOST, "auspicious_stew_from_spruce_tips");
-        buildAuspiciousStewRecipe(consumer, LILAC_BLOOM.get(), FIMobEffects.BLOOM.get(), "auspicious_stew_from_lilac_bloom");
-            //Other Non Food
-        CookingPotRecipeBuilder.cookingPotRecipe(AMADOU.get(), 3, NORMAL_COOKING, MEDIUM_EXP)
-                .addIngredient(FIItems.TINDER_CONK.get())
-                .addIngredient(FIItems.TINDER_CONK.get())
-                .addIngredient(Items.BONE_MEAL)
-                .unlockedByAnyIngredient(FIItems.TINDER_CONK.get())
+        //Sauces
+        CookingPotRecipeBuilder.cookingPotRecipe(GREEN_SAUCE.get(), 1, NORMAL_COOKING, MEDIUM_EXP)
+                .addIngredient(SPRUCE_TIPS.get())
+                .addIngredient(SPRUCE_TIPS.get())
+                .addIngredient(SPRUCE_TIPS.get())
+                .unlockedByAnyIngredient(SPRUCE_TIPS.get())
                 .setRecipeBookTab(CookingPotRecipeBookTab.MISC)
                 .save(consumer);
-
+        CookingPotRecipeBuilder.cookingPotRecipe(SEED_BUTTER.get(), 1, NORMAL_COOKING, MEDIUM_EXP)
+                .addIngredient(FITags.ItemTag.SEEDS)
+                .addIngredient(FITags.ItemTag.SEEDS)
+                .addIngredient(FITags.ItemTag.SEEDS)
+                .unlockedByAnyIngredient(Items.WHEAT_SEEDS)
+                .setRecipeBookTab(CookingPotRecipeBookTab.MISC)
+                .save(consumer);
+        //Other
+            //Sweets and Finger Foods
         CookingPotRecipeBuilder.cookingPotRecipe(CANDIED_CALYCES.get(), 2, NORMAL_COOKING, MEDIUM_EXP)
                 .addIngredient(Items.SUGAR)
                 .addIngredient(ROSELLE_CALYX.get())
@@ -273,20 +276,22 @@ public class FICookingRecipes {
                 .unlockedByAnyIngredient(DANDELION_ROOT.get())
                 .setRecipeBookTab(CookingPotRecipeBookTab.MEALS)
                 .save(consumer);
-        CookingPotRecipeBuilder.cookingPotRecipe(GREEN_SAUCE.get(), 1, NORMAL_COOKING, MEDIUM_EXP)
-                .addIngredient(SPRUCE_TIPS.get())
-                .addIngredient(SPRUCE_TIPS.get())
-                .addIngredient(SPRUCE_TIPS.get())
-                .unlockedByAnyIngredient(SPRUCE_TIPS.get())
+
+            //Auspicious Stew
+        buildAuspiciousStewRecipe(consumer, ROSE_PETALS.get(), MobEffects.REGENERATION, "auspicious_stew_from_rose_petals");
+        buildAuspiciousStewRecipe(consumer, ROSELLE_PETALS.get(), MobEffects.DAMAGE_RESISTANCE, "auspicious_stew_from_roselle_petals");
+        buildAuspiciousStewRecipe(consumer, SPRUCE_TIPS.get(), MobEffects.HEALTH_BOOST, "auspicious_stew_from_spruce_tips");
+        buildAuspiciousStewRecipe(consumer, LILAC_BLOOM.get(), FIMobEffects.BLOOM.get(), "auspicious_stew_from_lilac_bloom");
+        //Non Food
+            //Amadou
+        CookingPotRecipeBuilder.cookingPotRecipe(AMADOU.get(), 3, NORMAL_COOKING, MEDIUM_EXP)
+                .addIngredient(FIItems.TINDER_CONK.get())
+                .addIngredient(FIItems.TINDER_CONK.get())
+                .addIngredient(Items.BONE_MEAL)
+                .unlockedByAnyIngredient(FIItems.TINDER_CONK.get())
                 .setRecipeBookTab(CookingPotRecipeBookTab.MISC)
                 .save(consumer);
-        CookingPotRecipeBuilder.cookingPotRecipe(SEED_BUTTER.get(), 1, NORMAL_COOKING, MEDIUM_EXP)
-                .addIngredient(FITags.ItemTag.SEEDS)
-                .addIngredient(FITags.ItemTag.SEEDS)
-                .addIngredient(FITags.ItemTag.SEEDS)
-                .unlockedByAnyIngredient(Items.WHEAT_SEEDS)
-                .setRecipeBookTab(CookingPotRecipeBookTab.MISC)
-                .save(consumer);
+            //Slimeball
         CookingPotRecipeBuilder.cookingPotRecipe(Items.SLIME_BALL, 4, MODERATE_COOKING, MEDIUM_EXP)
                 .addIngredient(Ingredient.of(BIRCH_SAP_BOTTLE.get(), BIRCH_SAP_BUCKET.get()))
                 .addIngredient(Items.KELP)
@@ -320,6 +325,16 @@ public class FICookingRecipes {
                         .setRecipeBookTab(CookingPotRecipeBookTab.DRINKS)
                         .save(r, new ResourceLocation("farmersdelight", "apple_cider")))
                 .build(consumer, new ResourceLocation("farmersdelight", "apple_cider__override"));
+        //Rabbit Stew
+        CookingPotRecipeBuilder.cookingPotRecipe(
+                        Items.RABBIT_STEW, 1, NORMAL_COOKING, MEDIUM_EXP, Items.BOWL)
+                .addIngredient(Ingredient.of(Items.RABBIT, RAW_RABBIT_LEG.get()))
+                .addIngredient(Items.POTATO)
+                .addIngredient(FITags.ItemTag.ROOTS)
+                .addIngredient(FITags.ItemTag.MUSHROOM)
+                .unlockedByAnyIngredient(Items.RABBIT, RAW_RABBIT_LEG.get())
+                .setRecipeBookTab(CookingPotRecipeBookTab.MEALS)
+                .save(consumer, new ResourceLocation("farmersdelight", "cooking/rabbit_stew"));
 
     }
 

@@ -1,0 +1,24 @@
+{
+  "type": "foragersinsight:diffusing",
+  "description": "foragersinsight.diffuser.floral.description",
+  "effect": {
+    "amplifier": 0,
+    "duration": 1200,
+    "id": "foragersinsight:bloom"
+  },
+  "icon": "foragersinsight:textures/scents/floral.png",
+  "ingredients": [
+    {
+      "item": "foragersinsight:lilac_bloom"
+    },
+    {
+      "item": "foragersinsight:lilac_bloom"
+    },
+    {
+      "item": "foragersinsight:lilac_bloom"
+    }
+  ],
+  "name": "foragersinsight.diffuser.floral",
+  "particle": "foragersinsight:floral_scent",
+  "radius": 8.0
+}

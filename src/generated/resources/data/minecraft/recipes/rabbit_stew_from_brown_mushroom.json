@@ -1,21 +1,27 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
+  "group": "rabbit_stew",
   "ingredients": [
     {
       "item": "minecraft:baked_potato"
     },
+    [
+      {
+        "item": "minecraft:cooked_rabbit"
+      },
+      {
+        "item": "foragersinsight:cooked_rabbit_leg"
+      }
+    ],
     {
-      "item": "foragersinsight:cooked_rabbit_leg"
+      "item": "minecraft:bowl"
     },
     {
       "tag": "forge:crops/root_vegetable"
     },
     {
       "tag": "forge:crops/mushroom"
-    },
-    {
-      "item": "minecraft:bowl"
     }
   ],
   "result": {

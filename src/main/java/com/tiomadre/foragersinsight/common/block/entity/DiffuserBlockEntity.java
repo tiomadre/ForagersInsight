@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.common.block.entity;
 
+import com.tiomadre.foragersinsight.core.ForagersInsight;
+import com.tiomadre.foragersinsight.data.server.recipes.FIDiffusingRecipeSerializer;
 import com.tiomadre.foragersinsight.common.block.DiffuserBlock;
 import com.tiomadre.foragersinsight.core.registry.FIBlocks;
 import com.tiomadre.foragersinsight.data.server.recipes.FIDiffusingRecipes;
@@ -42,6 +44,7 @@ import java.util.Optional;
 
 public class DiffuserBlockEntity extends BaseContainerBlockEntity {
     private static final String TAG_ACTIVE_SCENT = "ActiveScent";
+    private static final String TAG_SCENT_SNAPSHOT = "ScentSnapshot";
     private static final String TAG_ACTIVE_SCENT_ID = "ActiveScentId";
     private static final String TAG_ACTIVE_ENHANCEMENT = "ActiveEnhancement";
     private static final String TAG_ACTIVE_INGREDIENTS = "ActiveIngredients";
@@ -162,31 +165,14 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
     }
 
 
-    private void consumeIngredients(FIDiffusingRecipes scent) {
-        for (FIDiffusingRecipes.IngredientCount ingredient : scent.ingredients()) {
-            int remaining = ingredient.count();
-            for (int slot = 0; slot < INPUT_SLOT_COUNT && remaining > 0; slot++) {
-                ItemStack stack = this.items.get(slot);
-                if (stack.isEmpty()) {
-                    continue;
-                }
-
-                if (!ingredient.ingredient().test(stack)) {
-                    continue;
-                }
-
-                int removed = Math.min(stack.getCount(), remaining);
-                stack.shrink(removed);
-                remaining -= removed;
-                if (stack.isEmpty()) {
-                    this.items.set(slot, ItemStack.EMPTY);
-                }
-            }
+    private void consumeIngredients() {
+        for (int slot = 0; slot < INPUT_SLOT_COUNT; slot++) {
+            this.items.set(slot, ItemStack.EMPTY);
         }
     }
 
     private Optional<FIDiffusingRecipes> findMatchingScent() {
-        return FIDiffusingRecipes.findMatch(this.items.subList(0, INPUT_SLOT_COUNT));
+        return FIDiffusingRecipes.findMatch(this.level, this.items.subList(0, INPUT_SLOT_COUNT));
     }
 
     private void clearActiveScent() {
@@ -226,7 +212,7 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
 
         FIDiffusingRecipes scent = match.get();
         storeActiveIngredients();
-        consumeIngredients(scent);
+        consumeIngredients();
         startCycle(scent);
         this.setChanged();
         BlockState state = this.getBlockState();
@@ -425,14 +411,8 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
         this.litDuration = storedLitDuration > 0 ? storedLitDuration : this.craftTimeTotal;
         this.craftProgress = tag.getInt(TAG_CRAFT_PROGRESS);
         this.effectTickCounter = 0;
-        this.activeScent = null;
+        this.activeScent = readSavedScent(tag).orElse(null);
         this.activeEnhancement = Enhancement.NONE;
-        if (tag.contains(TAG_ACTIVE_SCENT, CompoundTag.TAG_STRING)) {
-            FIDiffusingRecipes.byId(new ResourceLocation(tag.getString(TAG_ACTIVE_SCENT)))
-                    .ifPresent(scent -> this.activeScent = scent);
-        } else if (tag.contains(TAG_ACTIVE_SCENT_ID, CompoundTag.TAG_INT)) {
-            FIDiffusingRecipes.byNetworkId(tag.getInt(TAG_ACTIVE_SCENT_ID)).ifPresent(scent -> this.activeScent = scent);
-        }
         if (tag.contains(TAG_ACTIVE_ENHANCEMENT, CompoundTag.TAG_STRING)) {
             this.activeEnhancement = Enhancement.byName(tag.getString(TAG_ACTIVE_ENHANCEMENT));
         }
@@ -456,8 +436,7 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
         tag.putInt(TAG_CRAFT_PROGRESS, this.craftProgress);
         tag.putInt(TAG_CRAFT_TIME_TOTAL, this.craftTimeTotal);
         if (this.activeScent != null) {
-            tag.putString(TAG_ACTIVE_SCENT, this.activeScent.id().toString());
-            tag.putInt(TAG_ACTIVE_SCENT_ID, this.activeScent.networkId());
+            writeSavedScent(tag);
         }
         tag.putString(TAG_ACTIVE_ENHANCEMENT, this.activeEnhancement.getSerializedName());
         tag.putInt("RespirationLevel", this.respirationLevel);
@@ -559,8 +538,7 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
             return stack;
         }
         CompoundTag tag = stack.getOrCreateTag();
-        tag.putString(TAG_ACTIVE_SCENT, this.activeScent.id().toString());
-        tag.putInt(TAG_ACTIVE_SCENT_ID, this.activeScent.networkId());
+        writeSavedScent(tag);
         tag.putInt(TAG_LIT_TIME, this.litTime);
         tag.putInt(TAG_LIT_DURATION, this.litDuration);
         tag.putInt(TAG_CRAFT_PROGRESS, this.craftProgress);
@@ -574,12 +552,7 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
         if (tag == null) {
             return false;
         }
-        if (tag.contains(TAG_ACTIVE_SCENT, CompoundTag.TAG_STRING)) {
-            FIDiffusingRecipes.byId(new ResourceLocation(tag.getString(TAG_ACTIVE_SCENT)))
-                    .ifPresent(scent -> this.activeScent = scent);
-        } else if (tag.contains(TAG_ACTIVE_SCENT_ID, CompoundTag.TAG_INT)) {
-            FIDiffusingRecipes.byNetworkId(tag.getInt(TAG_ACTIVE_SCENT_ID)).ifPresent(scent -> this.activeScent = scent);
-        }
+        this.activeScent = readSavedScent(tag).orElse(null);
         if (this.activeScent == null) {
             return false;
         }
@@ -600,20 +573,57 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
     }
 
     public static Optional<FIDiffusingRecipes> getScentFromItem(ItemStack stack) {
-        if (stack == null) {
-            return Optional.empty();
+        CompoundTag tag = stack == null ? null : stack.getTag();
+        return tag == null ? Optional.empty() : readSavedScent(tag);
+    }
+
+    private static Optional<FIDiffusingRecipes> readSavedScent(CompoundTag tag) {
+        ResourceLocation id = tag.contains(TAG_ACTIVE_SCENT, CompoundTag.TAG_STRING)
+                ? ResourceLocation.tryParse(tag.getString(TAG_ACTIVE_SCENT))
+                : null;
+        if (id != null && tag.contains(TAG_SCENT_SNAPSHOT, CompoundTag.TAG_STRING)) {
+            return FIDiffusingRecipeSerializer.readSnapshot(id, tag.getString(TAG_SCENT_SNAPSHOT));
         }
-        CompoundTag tag = stack.getTag();
-        if (tag == null) {
-            return Optional.empty();
+
+        if (ForagersInsight.rl("rosey").equals(id)) {
+            Optional<FIDiffusingRecipes> match = matchLegacyTier(tag,
+                    FIDiffusingRecipes.ROSEY.get(), FIDiffusingRecipes.ROSEY_II.get());
+            if (match.isPresent()) {
+                return match;
+            }
+        } else if (ForagersInsight.rl("coniferous").equals(id)) {
+            Optional<FIDiffusingRecipes> match = matchLegacyTier(tag,
+                    FIDiffusingRecipes.CONIFEROUS.get(), FIDiffusingRecipes.CONIFEROUS_II.get());
+            if (match.isPresent()) {
+                return match;
+            }
         }
-        if (tag.contains(TAG_ACTIVE_SCENT, CompoundTag.TAG_STRING)) {
-            return FIDiffusingRecipes.byId(new ResourceLocation(tag.getString(TAG_ACTIVE_SCENT)));
-        }
+
         if (tag.contains(TAG_ACTIVE_SCENT_ID, CompoundTag.TAG_INT)) {
-            return FIDiffusingRecipes.byNetworkId(tag.getInt(TAG_ACTIVE_SCENT_ID));
+            int legacyId = tag.getInt(TAG_ACTIVE_SCENT_ID);
+            Optional<FIDiffusingRecipes> legacy = FIDiffusingRecipes.byNetworkId(legacyId);
+            if (legacy.isPresent() && (id == null
+                    || id.equals(legacy.get().id())
+                    || (legacyId == 1 && ForagersInsight.rl("rosey").equals(id))
+                    || (legacyId == 3 && ForagersInsight.rl("coniferous").equals(id)))) {
+                return legacy;
+            }
         }
-        return Optional.empty();
+        return id == null ? Optional.empty() : FIDiffusingRecipes.byId(id);
+    }
+
+    private static Optional<FIDiffusingRecipes> matchLegacyTier(
+            CompoundTag tag, FIDiffusingRecipes first, FIDiffusingRecipes second) {
+        List<ItemStack> inputs = loadActiveIngredients(tag);
+        if (first.matches(inputs)) {
+            return Optional.of(first);
+        }
+        return second.matches(inputs) ? Optional.of(second) : Optional.empty();
+    }
+
+    private void writeSavedScent(CompoundTag tag) {
+        tag.putString(TAG_ACTIVE_SCENT, this.activeScent.id().toString());
+        tag.putString(TAG_SCENT_SNAPSHOT, FIDiffusingRecipeSerializer.writeSnapshot(this.activeScent));
     }
 
     public static NonNullList<ItemStack> getIngredientsFromItem(ItemStack stack) {

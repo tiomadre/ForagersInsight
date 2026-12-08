@@ -1,0 +1,24 @@
+{
+  "type": "foragersinsight:diffusing",
+  "description": "foragersinsight.diffuser.foul_ii.description",
+  "effect": {
+    "amplifier": 0,
+    "duration": 1500,
+    "id": "foragersinsight:odorous"
+  },
+  "icon": "foragersinsight:textures/scents/foul_ii.png",
+  "ingredients": [
+    {
+      "item": "farmersdelight:organic_compost"
+    },
+    {
+      "item": "farmersdelight:organic_compost"
+    },
+    {
+      "item": "farmersdelight:organic_compost"
+    }
+  ],
+  "name": "foragersinsight.diffuser.foul_ii",
+  "particle": "foragersinsight:foul_scent",
+  "radius": 12.0
+}

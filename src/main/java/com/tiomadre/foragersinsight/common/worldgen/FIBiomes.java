@@ -53,10 +53,9 @@ public class FIBiomes {
         generationSettings.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION,
                 placedFeatures.getOrThrow(FIPlacedFeatures.DARK_OAK_BUSH_PLACED_KEY));
 
-        BiomeDefaultFeatures.addForestGrass(generationSettings);
-
         generationSettings.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION,
                 placedFeatures.getOrThrow(VegetationPlacements.PATCH_GRASS_NORMAL));
+        BiomeDefaultFeatures.addForestGrass(generationSettings);
 
         BiomeDefaultFeatures.addDefaultMushrooms(generationSettings);
         BiomeDefaultFeatures.addDefaultExtraVegetation(generationSettings);

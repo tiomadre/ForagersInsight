@@ -1,0 +1,24 @@
+{
+  "type": "foragersinsight:diffusing",
+  "description": "foragersinsight.diffuser.foul.description",
+  "effect": {
+    "amplifier": 0,
+    "duration": 100,
+    "id": "foragersinsight:odorous"
+  },
+  "icon": "foragersinsight:textures/scents/foul.png",
+  "ingredients": [
+    {
+      "item": "foragersinsight:skunk_cabbage"
+    },
+    {
+      "item": "foragersinsight:skunk_cabbage"
+    },
+    {
+      "item": "foragersinsight:skunk_cabbage"
+    }
+  ],
+  "name": "foragersinsight.diffuser.foul",
+  "particle": "foragersinsight:foul_scent",
+  "radius": 8.0
+}
