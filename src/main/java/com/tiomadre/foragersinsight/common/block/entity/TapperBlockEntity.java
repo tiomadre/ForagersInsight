@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.common.block.entity;
 
+import net.minecraft.core.HolderLookup;
+
 import com.tiomadre.foragersinsight.core.registry.FIBlockEntityTypes;
 import com.tiomadre.foragersinsight.core.registry.FIItems;
 import net.minecraft.core.BlockPos;
@@ -36,24 +38,24 @@ public class TapperBlockEntity extends BlockEntity {
     }
 
     public int getFireAspectLevel() {
-        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, getTapperStack());
+        return level == null ? 0 : com.tiomadre.foragersinsight.core.registry.FIEnchantments.level(level.registryAccess(), Enchantments.FIRE_ASPECT, getTapperStack());
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag tag) {
-        super.saveAdditional(tag);
-        tag.put(TAPPER_KEY, getTapperStack().save(new CompoundTag()));
+    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put(TAPPER_KEY, getTapperStack().saveOptional(registries));
     }
 
     @Override
-    public void load(@NotNull CompoundTag tag) {
-        super.load(tag);
-        tapperStack = ItemStack.of(tag.getCompound(TAPPER_KEY));
+    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        tapperStack = ItemStack.parseOptional(registries, tag.getCompound(TAPPER_KEY));
     }
 
     @Override
-    public @NotNull CompoundTag getUpdateTag() {
-        return saveWithoutMetadata();
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
     }
 
     @Override

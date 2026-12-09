@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.client.animation;
 
+import net.neoforged.fml.common.EventBusSubscriber;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
@@ -11,16 +13,16 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderHandEvent;
-import net.minecraftforge.client.event.RenderPlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(
+@EventBusSubscriber(
         modid = ForagersInsight.MOD_ID,
         value = Dist.CLIENT,
-        bus = Mod.EventBusSubscriber.Bus.FORGE
+        bus = EventBusSubscriber.Bus.GAME
 )
 public final class StropAnimation {
 
@@ -47,7 +49,7 @@ public final class StropAnimation {
         float partialTick = event.getPartialTick();
 
         float animationTime =
-                offHand.getUseDuration() -
+                offHand.getUseDuration(player) -
                         player.getUseItemRemainingTicks() +
                         partialTick;
 
@@ -89,7 +91,7 @@ public final class StropAnimation {
         }
 
         float animationTime =
-                offHand.getUseDuration() -
+                offHand.getUseDuration(player) -
                         player.getUseItemRemainingTicks() +
                         event.getPartialTick();
         float rub = Mth.sin(animationTime * 1.8F);

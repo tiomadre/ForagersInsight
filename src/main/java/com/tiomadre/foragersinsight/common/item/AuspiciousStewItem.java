@@ -1,7 +1,11 @@
 package com.tiomadre.foragersinsight.common.item;
 
+import net.minecraft.core.registries.Registries;
+
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
@@ -19,12 +23,18 @@ public class AuspiciousStewItem extends ConsumableItem {
         super(properties, hasFoodEffectTooltip);
     }
 
+    public static ItemStack withEffect(ItemStack stack, Holder<MobEffect> effect) {
+        ResourceLocation id = effect.unwrapKey().orElseThrow().location();
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(EFFECT_TAG, id.toString()));
+        return stack;
+    }
+
     @Override
     public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (level.isClientSide) {
             return;
         }
-        CompoundTag tag = stack.getTag();
+        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (tag == null || !tag.contains(EFFECT_TAG, Tag.TAG_STRING)) {
             return;
         }
@@ -32,7 +42,7 @@ public class AuspiciousStewItem extends ConsumableItem {
         if (effectId == null) {
             return;
         }
-        MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(effectId);
+        Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.getHolder(effectId).orElse(null);
         if (effect != null) {
             entity.addEffect(new MobEffectInstance(effect, EFFECT_DURATION));
         }

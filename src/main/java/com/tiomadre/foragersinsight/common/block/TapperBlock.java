@@ -1,5 +1,9 @@
 package com.tiomadre.foragersinsight.common.block;
 
+import com.mojang.serialization.MapCodec;
+
+import net.minecraft.world.ItemInteractionResult;
+
 import com.tiomadre.foragersinsight.common.block.entity.TapperBlockEntity;
 import com.tiomadre.foragersinsight.core.registry.*;
 import net.minecraft.core.BlockPos;
@@ -41,6 +45,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.stream.Stream;
 
 public class TapperBlock extends HorizontalDirectionalBlock implements EntityBlock {
+    public static final MapCodec<TapperBlock> CODEC = simpleCodec(TapperBlock::new);
+
+    @Override
+    protected MapCodec<? extends TapperBlock> codec() {
+        return CODEC;
+    }
+
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty HAS_TAPPER = BooleanProperty.create("has_tapper");
     public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, 4);
@@ -67,7 +78,7 @@ public class TapperBlock extends HorizontalDirectionalBlock implements EntityBlo
                 .setValue(ENCHANTED, false));
     }
     @Override
-    public @NotNull ItemStack getCloneItemStack(@NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull BlockState state) {
+    public @NotNull ItemStack getCloneItemStack(@NotNull BlockState state, @NotNull net.minecraft.world.phys.HitResult hit, @NotNull net.minecraft.world.level.LevelReader level, @NotNull BlockPos pos, @NotNull Player player) {
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof TapperBlockEntity tapper) {
             return tapper.getTapperStack();
@@ -117,7 +128,7 @@ public class TapperBlock extends HorizontalDirectionalBlock implements EntityBlo
                 .setValue(FACING, face)
                 .setValue(HAS_TAPPER, true)
                 .setValue(FILL, 0)
-                .setValue(ENCHANTED, context.getItemInHand().getEnchantmentLevel(Enchantments.FIRE_ASPECT) > 0);
+                .setValue(ENCHANTED, com.tiomadre.foragersinsight.core.registry.FIEnchantments.level(context.getLevel().registryAccess(), Enchantments.FIRE_ASPECT, context.getItemInHand()) > 0);
     }
 
     @Override
@@ -179,7 +190,7 @@ public class TapperBlock extends HorizontalDirectionalBlock implements EntityBlo
         }
     }
     @Override
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
+    protected ItemInteractionResult useItemOn(ItemStack stack, @NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
                                           @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         //collect with empty bucket
         ItemStack held = player.getItemInHand(hand);
@@ -189,7 +200,7 @@ public class TapperBlock extends HorizontalDirectionalBlock implements EntityBlo
                 ItemStack sap = FITappables.find(sourceState)
                         .map(source -> source.result(getFireAspectLevel(level, pos)))
                         .orElse(ItemStack.EMPTY);
-                if (sap.isEmpty()) return InteractionResult.PASS;
+                if (sap.isEmpty()) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
                 if (!player.addItem(sap)) player.drop(sap, false);
                 level.setBlock(pos, state.setValue(FILL, 0).setValue(HAS_TAPPER, true), Block.UPDATE_ALL);
                 level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.9F, 0.9F);
@@ -199,10 +210,10 @@ public class TapperBlock extends HorizontalDirectionalBlock implements EntityBlo
                     FIAdvancementCriteria.BIRCH_PLEASE.trigger(serverPlayer);
                 }
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        return InteractionResult.PASS;
+        return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
     }
 
     private static int getFireAspectLevel(Level level, BlockPos pos) {

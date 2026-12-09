@@ -43,6 +43,6 @@ public class JEIComp implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(@NotNull IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(FIBlocks.DIFFUSER.get(), DIFFUSING);
+        registration.addRecipeCatalyst(new net.minecraft.world.item.ItemStack(FIBlocks.DIFFUSER.get()), DIFFUSING);
     }
 }

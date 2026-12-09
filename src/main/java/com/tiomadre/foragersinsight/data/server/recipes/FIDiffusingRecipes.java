@@ -2,16 +2,16 @@ package com.tiomadre.foragersinsight.data.server.recipes;
 
 import com.tiomadre.foragersinsight.common.block.entity.DiffuserBlockEntity;
 import com.tiomadre.foragersinsight.core.registry.FIRecipeSerializers;
-import com.google.gson.JsonObject;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.data.recipes.FinishedRecipe;
-import net.minecraft.world.Container;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import java.util.function.Consumer;
+
 import com.google.common.base.Suppliers;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import com.tiomadre.foragersinsight.core.registry.FIBlocks;
@@ -35,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 @SuppressWarnings("ALL")
-public final class FIDiffusingRecipes implements Recipe<Container> {
+public final class FIDiffusingRecipes implements Recipe<RecipeInput> {
     public static final int STANDARD_DURATION = 12000;
     public static final TextColor RADIUS_ACCENT_COLOR = TextColor.fromRgb(0xfabf29);
     public static final TextColor DURATION_ACCENT_COLOR = TextColor.fromRgb(0xc2daaf);
@@ -92,7 +92,7 @@ public final class FIDiffusingRecipes implements Recipe<Container> {
             "foragersinsight.diffuser.floral",
             "foragersinsight.diffuser.floral.description",
             8.0,
-            () -> new MobEffectInstance(FIMobEffects.BLOOM.get(), 1200, 0),
+            () -> new MobEffectInstance(FIMobEffects.BLOOM, 1200, 0),
             4);
 
     public static final Supplier<FIDiffusingRecipes> FLORAL_II = register(
@@ -105,7 +105,7 @@ public final class FIDiffusingRecipes implements Recipe<Container> {
             "foragersinsight.diffuser.floral_ii",
             "foragersinsight.diffuser.floral_ii.description",
             12.0,
-            () -> new MobEffectInstance(FIMobEffects.BLOOM.get(), 2000, 1),
+            () -> new MobEffectInstance(FIMobEffects.BLOOM, 2000, 1),
             5);
 
     //FOUL SCENT
@@ -116,7 +116,7 @@ public final class FIDiffusingRecipes implements Recipe<Container> {
             "foragersinsight.diffuser.foul",
             "foragersinsight.diffuser.foul.description",
             8.0,
-            () -> new MobEffectInstance(FIMobEffects.ODOROUS.get(), 100, 0),
+            () -> new MobEffectInstance(FIMobEffects.ODOROUS, 100, 0),
             6);
 
     public static final Supplier<FIDiffusingRecipes> FOUL_II = register(
@@ -126,7 +126,7 @@ public final class FIDiffusingRecipes implements Recipe<Container> {
             "foragersinsight.diffuser.foul_ii",
             "foragersinsight.diffuser.foul_ii.description",
             12.0,
-            () -> new MobEffectInstance(FIMobEffects.ODOROUS.get(), 1500, 0),
+            () -> new MobEffectInstance(FIMobEffects.ODOROUS, 1500, 0),
             7);
 
     public static void bootstrap() {
@@ -251,9 +251,9 @@ public final class FIDiffusingRecipes implements Recipe<Container> {
         MobEffectInstance effect = this.effectSupplier.get();
         return Optional.ofNullable(effect);
     }
-    public boolean usesEffect(MobEffect effect) {
+    public boolean usesEffect(net.minecraft.core.Holder<MobEffect> effect) {
         return createEffectInstance()
-                .map(instance -> instance.getEffect() == effect)
+                .map(instance -> instance.getEffect().is(effect.unwrapKey().orElseThrow()))
                 .orElse(false);
     }
 
@@ -331,7 +331,8 @@ public final class FIDiffusingRecipes implements Recipe<Container> {
 
     public static List<FIDiffusingRecipes> loadedRecipes(RecipeManager manager) {
         return manager.getAllRecipesFor(FIRecipeSerializers.DIFFUSING_TYPE.get()).stream()
-                .sorted(Comparator.comparing(recipe -> recipe.id().toString()))
+                .sorted(Comparator.comparing(holder -> holder.id().toString()))
+                .map(holder -> holder.value().withId(holder.id()))
                 .toList();
     }
 
@@ -345,9 +346,9 @@ public final class FIDiffusingRecipes implements Recipe<Container> {
     }
 
     @Override
-    public boolean matches(Container container, Level level) {
+    public boolean matches(RecipeInput container, Level level) {
         int slots = DiffuserBlockEntity.INPUT_SLOT_COUNT;
-        if (container.getContainerSize() < slots) {
+        if (container.size() < slots) {
             return false;
         }
         List<ItemStack> inputs = new ArrayList<>(slots);
@@ -358,12 +359,12 @@ public final class FIDiffusingRecipes implements Recipe<Container> {
     }
 
     @Override
-    public ItemStack assemble(Container container, RegistryAccess registries) {
+    public ItemStack assemble(RecipeInput container, HolderLookup.Provider registries) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess registries) {
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
         return ItemStack.EMPTY;
     }
 
@@ -378,11 +379,6 @@ public final class FIDiffusingRecipes implements Recipe<Container> {
     }
 
     @Override
-    public ResourceLocation getId() {
-        return this.id;
-    }
-
-    @Override
     public RecipeSerializer<?> getSerializer() {
         return FIRecipeSerializers.DIFFUSING.get();
     }
@@ -392,37 +388,16 @@ public final class FIDiffusingRecipes implements Recipe<Container> {
         return FIRecipeSerializers.DIFFUSING_TYPE.get();
     }
 
-    public static void buildRecipes(Consumer<FinishedRecipe> consumer) {
-        for (FIDiffusingRecipes recipe : all()) {
-            consumer.accept(new FinishedRecipe() {
-                @Override
-                public void serializeRecipeData(JsonObject json) {
-                    FIDiffusingRecipeSerializer.writeRecipe(json, recipe);
-                }
-
-                @Override
-                public ResourceLocation getId() {
-                    return recipe.id();
-                }
-
-                @Override
-                public RecipeSerializer<?> getType() {
-                    return recipe.getSerializer();
-                }
-
-                @Override
-                public JsonObject serializeAdvancement() {
-                    return null;
-                }
-
-                @Override
-                public ResourceLocation getAdvancementId() {
-                    return null;
-                }
-            });
-        }
+    private FIDiffusingRecipes withId(ResourceLocation recipeId) {
+        return new FIDiffusingRecipes(recipeId, ingredients, icon, particle, translationKey,
+                descriptionKey, radius, effectSupplier, networkId);
     }
 
+    public static void buildRecipes(RecipeOutput output) {
+        for (FIDiffusingRecipes recipe : all()) {
+            output.accept(recipe.id(), recipe, null);
+        }
+    }
     public static List<FIDiffusingRecipes> all() {
         bootstrap();
         return List.copyOf(ALL);

@@ -1,0 +1,30 @@
+{
+  "parent": "foragersinsight:adventure/scentsational",
+  "criteria": {
+    "stinky_situation": {
+      "trigger": "foragersinsight:stinky_situation"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.foragersinsight.adventure.stinky_situation.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "id": "farmersdelight:organic_compost"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.foragersinsight.adventure.stinky_situation.title"
+    },
+    "x": 0,
+    "y": 1
+  },
+  "requirements": [
+    [
+      "stinky_situation"
+    ]
+  ]
+}

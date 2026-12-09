@@ -1,0 +1,29 @@
+{
+  "type": "farmersdelight:cooking",
+  "experience": 1.0,
+  "ingredients": [
+    {
+      "item": "foragersinsight:green_sauce"
+    },
+    {
+      "item": "farmersdelight:rice"
+    },
+    {
+      "tag": "c:crops/acorn"
+    },
+    {
+      "tag": "c:crops/acorn"
+    },
+    {
+      "item": "farmersdelight:pumpkin_slice"
+    },
+    {
+      "item": "foragersinsight:spruce_tips"
+    }
+  ],
+  "recipe_book_tab": "meals",
+  "result": {
+    "count": 1,
+    "id": "foragersinsight:hearty_spruce_pilaf"
+  }
+}

@@ -32,7 +32,7 @@ public class WallMushroomBlock extends MushroomBlock {
     private final Supplier<Block> colonyBlock;
 
     public WallMushroomBlock(Properties props, Supplier<Block> colonyBlock) {
-        super(props, null);
+        super(net.minecraft.data.worldgen.features.TreeFeatures.HUGE_BROWN_MUSHROOM, props);
         this.colonyBlock = colonyBlock;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
@@ -58,7 +58,7 @@ public class WallMushroomBlock extends MushroomBlock {
             return true;
         }
 
-        return level.getRawBrightness(pos, 0) < PLACING_LIGHT_LEVEL && supportState.canSustainPlant(level, supportPos, facing, this);
+        return level.getRawBrightness(pos, 0) < PLACING_LIGHT_LEVEL && supportState.canSustainPlant(level, supportPos, facing, state).isTrue();
     }
 
     @Override

@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.common.block;
 
+import net.minecraft.world.ItemInteractionResult;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +24,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.ItemAbilities;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
@@ -86,13 +88,13 @@ public class BountifulLeavesBlock extends LeavesBlock implements BonemealableBlo
 
 
     @Override
-    public @NotNull InteractionResult use(BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull Player pPlayer, @NotNull InteractionHand pHand, @NotNull BlockHitResult pHit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull Player pPlayer, @NotNull InteractionHand pHand, @NotNull BlockHitResult pHit) {
         int age = pState.getValue(AGE);
         boolean isFullGrown = age == MAX_AGE;
-        boolean playerHasShears = pPlayer.getItemInHand(pHand).canPerformAction(ToolActions.SHEARS_HARVEST);
+        boolean playerHasShears = pPlayer.getItemInHand(pHand).canPerformAction(ItemAbilities.SHEARS_HARVEST);
 
         if (!isFullGrown && pPlayer.getItemInHand(pHand).is(Items.BONE_MEAL)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         } else if (isFullGrown && !playerHasShears) {
             popResource(pLevel, pPos, new ItemStack(this.bounty.get()));
 
@@ -102,10 +104,10 @@ public class BountifulLeavesBlock extends LeavesBlock implements BonemealableBlo
             pLevel.setBlock(pPos, blockstate, Block.UPDATE_CLIENTS);
 
             pLevel.gameEvent(GameEvent.BLOCK_CHANGE, pPos, GameEvent.Context.of(pPlayer, blockstate));
-            return InteractionResult.sidedSuccess(pLevel.isClientSide);
+            return ItemInteractionResult.sidedSuccess(pLevel.isClientSide);
         }
 
-        return super.use(pState, pLevel, pPos, pPlayer, pHand, pHit);
+        return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
     }
 
 
@@ -117,7 +119,7 @@ public class BountifulLeavesBlock extends LeavesBlock implements BonemealableBlo
 
 
     @Override
-    public boolean isValidBonemealTarget(@NotNull LevelReader pLevel, @NotNull BlockPos pPos, @NotNull BlockState state, boolean pIsClient) {
+    public boolean isValidBonemealTarget(@NotNull LevelReader pLevel, @NotNull BlockPos pPos, @NotNull BlockState state) {
         return this.getAge(state) != MAX_AGE;
     }
 

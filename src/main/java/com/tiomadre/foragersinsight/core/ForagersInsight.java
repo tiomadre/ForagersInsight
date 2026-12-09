@@ -14,19 +14,18 @@ import com.tiomadre.foragersinsight.data.server.FIWorldgen;
 import com.tiomadre.foragersinsight.data.server.recipes.FICraftingRecipes;
 import com.tiomadre.foragersinsight.data.server.tags.FIBiomeTags;
 import com.tiomadre.foragersinsight.data.server.tags.FIBlockTags;
+import com.tiomadre.foragersinsight.data.server.tags.FIEnchantmentTags;
 import com.tiomadre.foragersinsight.data.server.tags.FIItemTags;
 import com.teamabnormals.blueprint.core.util.registry.RegistryHelper;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.data.event.GatherDataEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 @Mod(ForagersInsight.MOD_ID)
 public class ForagersInsight {
@@ -34,16 +33,12 @@ public class ForagersInsight {
 
 	public static final RegistryHelper REGISTRY_HELPER = new RegistryHelper(MOD_ID);
 
-	public ForagersInsight() {
-		ModLoadingContext context = ModLoadingContext.get();
-		IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-		MinecraftForge.EVENT_BUS.register(this);
+	public ForagersInsight(IEventBus bus, ModContainer container) {
 
 		REGISTRY_HELPER.register(bus);
 		FIBoatTypes.register();
-		FIAdvancementCriteria.register();
+		FIAdvancementCriteria.TRIGGERS.register(bus);
 		FIWoodTypes.register();
-		FIEnchantments.register(bus);
 		FIBiomeFeatures.register(bus);
 		FIBlockEntityTypes.register(bus);
 		FIFoliagePlacerType.FOLIAGE_PLACER_TYPE.register(bus);
@@ -61,12 +56,16 @@ public class ForagersInsight {
 		bus.addListener(this::commonSetup);
 		bus.addListener(this::clientSetup);
 		bus.addListener(this::dataSetup);
+        bus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) ->
+                event.registerItem(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.ITEM,
+                        (stack, context) -> com.tiomadre.foragersinsight.common.item.HandbasketItem.inventory(stack),
+                        FIItems.HANDBASKET.get()));
 
-		context.registerConfig(ModConfig.Type.COMMON, FIConfig.COMMON_SPEC);
+		container.registerConfig(ModConfig.Type.COMMON, FIConfig.COMMON_SPEC);
 	}
 
 	public static ResourceLocation rl(String namespace) {
-		return new ResourceLocation(MOD_ID, namespace);
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, namespace);
 	}
 
 	private void commonSetup(FMLCommonSetupEvent event) {
@@ -90,7 +89,9 @@ public class ForagersInsight {
 		gen.addProvider(server, new FIItemTags(event, blockTags));
 		gen.addProvider(server, new FILoot(event));
 		gen.addProvider(server, new FICraftingRecipes(event));
-		gen.addProvider(server, new FIWorldgen(event));
+		FIWorldgen worldgen = new FIWorldgen(event);
+		gen.addProvider(server, worldgen);
+		gen.addProvider(server, new FIEnchantmentTags(event, worldgen));
 		gen.addProvider(server, new FIAdvancementData(event));
 
 

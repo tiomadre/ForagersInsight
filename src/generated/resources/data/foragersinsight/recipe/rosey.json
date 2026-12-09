@@ -1,0 +1,23 @@
+{
+  "type": "foragersinsight:diffusing",
+  "description": "foragersinsight.diffuser.rosey.description",
+  "effect": {
+    "duration": 200,
+    "id": "minecraft:regeneration"
+  },
+  "icon": "foragersinsight:textures/scents/rosey.png",
+  "ingredients": [
+    {
+      "item": "foragersinsight:rose_petals"
+    },
+    {
+      "item": "foragersinsight:rose_petals"
+    },
+    {
+      "item": "foragersinsight:rose_petals"
+    }
+  ],
+  "name": "foragersinsight.diffuser.rosey",
+  "particle": "foragersinsight:rose_scent",
+  "radius": 8.0
+}

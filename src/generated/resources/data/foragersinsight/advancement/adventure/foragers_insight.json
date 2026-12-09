@@ -1,0 +1,37 @@
+{
+  "criteria": {
+    "has_foragers_insight_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#foragersinsight:foragers_insight_items"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "foragersinsight:textures/gui/advancements/backgrounds/foraging.png",
+    "description": {
+      "translate": "advancements.foragersinsight.adventure.foragers_insight.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "foragersinsight:handbasket"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.foragersinsight.adventure.foragers_insight.title"
+    },
+    "x": 0,
+    "y": 0
+  },
+  "requirements": [
+    [
+      "has_foragers_insight_item"
+    ]
+  ]
+}

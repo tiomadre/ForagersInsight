@@ -1,5 +1,10 @@
 package com.tiomadre.foragersinsight.common.block.entity;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
+
+import net.minecraft.core.HolderLookup;
+
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import com.tiomadre.foragersinsight.data.server.recipes.FIDiffusingRecipeSerializer;
 import com.tiomadre.foragersinsight.common.block.DiffuserBlock;
@@ -61,6 +66,16 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
 
     private static final int DEFAULT_DIFFUSION_TIME = FIDiffusingRecipes.STANDARD_DURATION;
     private static final int EFFECT_APPLY_INTERVAL = 40;
+
+    @Override
+    protected NonNullList<ItemStack> getItems() {
+        return items;
+    }
+
+    @Override
+    protected void setItems(NonNullList<ItemStack> items) {
+        this.items = items;
+    }
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private NonNullList<ItemStack> activeIngredients = NonNullList.withSize(INPUT_SLOT_COUNT, ItemStack.EMPTY);
@@ -351,7 +366,7 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
         if (stack == null) {
             return 0;
         }
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (tag == null) {
             return 0;
         }
@@ -389,10 +404,10 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
     }
 
     @Override
-    public void load(@NotNull CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, this.items);
+        ContainerHelper.loadAllItems(tag, this.items, registries);
         for (int slot = 0; slot < INPUT_SLOT_COUNT; slot++) {
             ItemStack stack = this.items.get(slot);
             if (!stack.isEmpty() && stack.getCount() > 1) {
@@ -411,13 +426,13 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
         this.litDuration = storedLitDuration > 0 ? storedLitDuration : this.craftTimeTotal;
         this.craftProgress = tag.getInt(TAG_CRAFT_PROGRESS);
         this.effectTickCounter = 0;
-        this.activeScent = readSavedScent(tag).orElse(null);
+        this.activeScent = readSavedScent(tag, registries).orElse(null);
         this.activeEnhancement = Enhancement.NONE;
         if (tag.contains(TAG_ACTIVE_ENHANCEMENT, CompoundTag.TAG_STRING)) {
             this.activeEnhancement = Enhancement.byName(tag.getString(TAG_ACTIVE_ENHANCEMENT));
         }
         this.respirationLevel = Mth.clamp(tag.getInt("RespirationLevel"), 0, 3);
-        this.activeIngredients = loadActiveIngredients(tag);
+        this.activeIngredients = loadActiveIngredients(tag, registries);
         if (this.activeScent != null) {
             this.litTime = Math.min(storedLitTime, this.litDuration);
         } else {
@@ -428,9 +443,9 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
 
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag tag) {
-        super.saveAdditional(tag);
-        ContainerHelper.saveAllItems(tag, this.items);
+    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        ContainerHelper.saveAllItems(tag, this.items, registries);
         tag.putInt(TAG_LIT_TIME, this.litTime);
         tag.putInt(TAG_LIT_DURATION, this.litDuration);
         tag.putInt(TAG_CRAFT_PROGRESS, this.craftProgress);
@@ -441,7 +456,7 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
         tag.putString(TAG_ACTIVE_ENHANCEMENT, this.activeEnhancement.getSerializedName());
         tag.putInt("RespirationLevel", this.respirationLevel);
         if (this.activeScent != null) {
-            tag.put(TAG_ACTIVE_INGREDIENTS, saveActiveIngredients(this.activeIngredients));
+            tag.put(TAG_ACTIVE_INGREDIENTS, saveActiveIngredients(this.activeIngredients, registries));
         }
     }
 
@@ -450,8 +465,8 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
     }
 
     @Override
-    public @NotNull CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     @Override
@@ -537,22 +552,32 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
         if (this.activeScent == null) {
             return stack;
         }
-        CompoundTag tag = stack.getOrCreateTag();
+        if (this.level == null) {
+            return stack;
+        }
+        HolderLookup.Provider registries = this.level.registryAccess();
+        CompoundTag tag = new CompoundTag();
         writeSavedScent(tag);
         tag.putInt(TAG_LIT_TIME, this.litTime);
         tag.putInt(TAG_LIT_DURATION, this.litDuration);
         tag.putInt(TAG_CRAFT_PROGRESS, this.craftProgress);
         tag.putInt(TAG_CRAFT_TIME_TOTAL, this.craftTimeTotal);
         tag.putString(TAG_ACTIVE_ENHANCEMENT, this.activeEnhancement.getSerializedName());
-        tag.put(TAG_ACTIVE_INGREDIENTS, saveActiveIngredients(this.activeIngredients));
+        tag.put(TAG_ACTIVE_INGREDIENTS, saveActiveIngredients(this.activeIngredients, registries));
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return stack;
     }
 
-    public boolean applyItemData(CompoundTag tag) {
+    public boolean applyItemData(ItemStack stack) {
+        if (this.level == null) {
+            return false;
+        }
+        HolderLookup.Provider registries = this.level.registryAccess();
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (tag == null) {
             return false;
         }
-        this.activeScent = readSavedScent(tag).orElse(null);
+        this.activeScent = readSavedScent(tag, registries).orElse(null);
         if (this.activeScent == null) {
             return false;
         }
@@ -566,18 +591,18 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
         if (tag.contains(TAG_ACTIVE_ENHANCEMENT, CompoundTag.TAG_STRING)) {
             this.activeEnhancement = Enhancement.byName(tag.getString(TAG_ACTIVE_ENHANCEMENT));
         }
-        this.activeIngredients = loadActiveIngredients(tag);
+        this.activeIngredients = loadActiveIngredients(tag, registries);
         this.effectTickCounter = 0;
         this.setChanged();
         return true;
     }
 
-    public static Optional<FIDiffusingRecipes> getScentFromItem(ItemStack stack) {
-        CompoundTag tag = stack == null ? null : stack.getTag();
-        return tag == null ? Optional.empty() : readSavedScent(tag);
+    public static Optional<FIDiffusingRecipes> getScentFromItem(ItemStack stack, HolderLookup.Provider registries) {
+        CompoundTag tag = stack == null ? null : stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        return tag == null ? Optional.empty() : readSavedScent(tag, registries);
     }
 
-    private static Optional<FIDiffusingRecipes> readSavedScent(CompoundTag tag) {
+    private static Optional<FIDiffusingRecipes> readSavedScent(CompoundTag tag, HolderLookup.Provider registries) {
         ResourceLocation id = tag.contains(TAG_ACTIVE_SCENT, CompoundTag.TAG_STRING)
                 ? ResourceLocation.tryParse(tag.getString(TAG_ACTIVE_SCENT))
                 : null;
@@ -586,13 +611,13 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
         }
 
         if (ForagersInsight.rl("rosey").equals(id)) {
-            Optional<FIDiffusingRecipes> match = matchLegacyTier(tag,
+            Optional<FIDiffusingRecipes> match = matchLegacyTier(tag, registries,
                     FIDiffusingRecipes.ROSEY.get(), FIDiffusingRecipes.ROSEY_II.get());
             if (match.isPresent()) {
                 return match;
             }
         } else if (ForagersInsight.rl("coniferous").equals(id)) {
-            Optional<FIDiffusingRecipes> match = matchLegacyTier(tag,
+            Optional<FIDiffusingRecipes> match = matchLegacyTier(tag, registries,
                     FIDiffusingRecipes.CONIFEROUS.get(), FIDiffusingRecipes.CONIFEROUS_II.get());
             if (match.isPresent()) {
                 return match;
@@ -613,8 +638,8 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
     }
 
     private static Optional<FIDiffusingRecipes> matchLegacyTier(
-            CompoundTag tag, FIDiffusingRecipes first, FIDiffusingRecipes second) {
-        List<ItemStack> inputs = loadActiveIngredients(tag);
+            CompoundTag tag, HolderLookup.Provider registries, FIDiffusingRecipes first, FIDiffusingRecipes second) {
+        List<ItemStack> inputs = loadActiveIngredients(tag, registries);
         if (first.matches(inputs)) {
             return Optional.of(first);
         }
@@ -626,26 +651,26 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
         tag.putString(TAG_SCENT_SNAPSHOT, FIDiffusingRecipeSerializer.writeSnapshot(this.activeScent));
     }
 
-    public static NonNullList<ItemStack> getIngredientsFromItem(ItemStack stack) {
+    public static NonNullList<ItemStack> getIngredientsFromItem(ItemStack stack, HolderLookup.Provider registries) {
         if (stack == null) {
             return NonNullList.withSize(INPUT_SLOT_COUNT, ItemStack.EMPTY);
         }
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (tag == null) {
             return NonNullList.withSize(INPUT_SLOT_COUNT, ItemStack.EMPTY);
         }
-        return loadActiveIngredients(tag);
+        return loadActiveIngredients(tag, registries);
     }
 
-    private static ListTag saveActiveIngredients(List<ItemStack> ingredients) {
+    private static ListTag saveActiveIngredients(List<ItemStack> ingredients, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         for (ItemStack stack : ingredients) {
-            list.add(stack.save(new CompoundTag()));
+            list.add(stack.saveOptional(registries));
         }
         return list;
     }
 
-    private static NonNullList<ItemStack> loadActiveIngredients(CompoundTag tag) {
+    private static NonNullList<ItemStack> loadActiveIngredients(CompoundTag tag, HolderLookup.Provider registries) {
         if (!tag.contains(TAG_ACTIVE_INGREDIENTS, Tag.TAG_LIST)) {
             return NonNullList.withSize(INPUT_SLOT_COUNT, ItemStack.EMPTY);
         }
@@ -653,7 +678,7 @@ public class DiffuserBlockEntity extends BaseContainerBlockEntity {
         NonNullList<ItemStack> ingredients = NonNullList.withSize(INPUT_SLOT_COUNT, ItemStack.EMPTY);
         int limit = Math.min(list.size(), INPUT_SLOT_COUNT);
         for (int i = 0; i < limit; i++) {
-            ingredients.set(i, ItemStack.of(list.getCompound(i)));
+            ingredients.set(i, ItemStack.parseOptional(registries, list.getCompound(i)));
         }
         return ingredients;
     }

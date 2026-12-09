@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.client;
 
+import net.neoforged.fml.common.EventBusSubscriber;
+
 import com.tiomadre.foragersinsight.client.render.blockentity.SuspiciousLitterRender;
 import com.tiomadre.foragersinsight.client.render.blockentity.SapTrapRenderer;
 import com.tiomadre.foragersinsight.common.block.SuspiciousLitterBlock;
@@ -21,48 +23,41 @@ import net.minecraft.world.level.FoliageColor;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber.Bus;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
-@Mod.EventBusSubscriber(
+@EventBusSubscriber(
         modid = ForagersInsight.MOD_ID,
         bus = Bus.MOD,
         value = Dist.CLIENT
 )
 public class ClientSetup {
     @SubscribeEvent
+    public static void registerMenus(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+        event.register(FIMenuTypes.HANDBASKET_MENU.get(), HandbasketScreen::new);
+        event.register(FIMenuTypes.DIFFUSER_MENU.get(), DiffuserScreen::new);
+    }
+
+    @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            //container screen
-            MenuScreens.register(
-                    FIMenuTypes.HANDBASKET_MENU.get(),
-                    HandbasketScreen::new
-            );
-            //diffuser screen
-            MenuScreens.register(
-                    FIMenuTypes.DIFFUSER_MENU.get(),
-                    DiffuserScreen::new
-            );
             // "full" handbasket property
             ItemProperties.register(
                     FIItems.HANDBASKET.get(),
-                    new ResourceLocation(ForagersInsight.MOD_ID, "full"),
-                    (stack, world, entity, seed) ->
-                            stack.getCapability(ForgeCapabilities.ITEM_HANDLER)
-                                    .map(handler -> {
-                                        for (int i = 0; i < handler.getSlots(); i++) {
-                                            if (handler.getStackInSlot(i).isEmpty()) {
-                                                return 0.0F;
-                                            }
-                                        }
-                                        return 1.0F;
-                                    })
-                                    .orElse(0.0F)
+                    ResourceLocation.fromNamespaceAndPath(ForagersInsight.MOD_ID, "full"),
+                    (stack, world, entity, seed) -> {
+                        var handler = com.tiomadre.foragersinsight.common.item.HandbasketItem.inventory(stack);
+                        for (int slot = 0; slot < handler.getSlots(); slot++) {
+                            if (handler.getStackInSlot(slot).isEmpty()) {
+                                return 0.0F;
+                            }
+                        }
+                        return 1.0F;
+                    }
             );
 
             ItemBlockRenderTypes.setRenderLayer(
@@ -143,7 +138,7 @@ public class ClientSetup {
 
                     return (red << 16) | (green << 8) | blue;
                 },
-                Blocks.GRASS,
+                Blocks.SHORT_GRASS,
                 Blocks.TALL_GRASS
         );
     }
@@ -152,15 +147,12 @@ public class ClientSetup {
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         event.register(
                 (stack, tintIndex) -> {
-                    SuspiciousLitterBlock.FoliageType foliageType = SuspiciousLitterBlock.FoliageType.OAK;
-                    if (stack.hasTag() && stack.getTag().contains("BlockStateTag") && stack.getTag().getCompound("BlockStateTag").contains("foliage")) {
-                        String foliageName = stack.getTag().getCompound("BlockStateTag").getString("foliage");
-                        try {
-                            foliageType = SuspiciousLitterBlock.FoliageType.valueOf(foliageName.toUpperCase());
-                        } catch (IllegalArgumentException ignored) {
-                        }
+                    var properties = stack.get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+                    SuspiciousLitterBlock.FoliageType foliageType =
+                            properties == null ? null : properties.get(SuspiciousLitterBlock.FOLIAGE);
+                    if (foliageType == null) {
+                        foliageType = SuspiciousLitterBlock.FoliageType.OAK;
                     }
-
                     return switch (foliageType) {
                         case SPRUCE -> FoliageColor.getEvergreenColor();
                         case BIRCH -> FoliageColor.getBirchColor();

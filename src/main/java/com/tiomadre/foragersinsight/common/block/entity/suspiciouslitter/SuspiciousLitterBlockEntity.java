@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.common.block.entity.suspiciouslitter;
 
+import net.minecraft.core.HolderLookup;
+
 import com.tiomadre.foragersinsight.common.block.SuspiciousLitterBlock;
 import com.tiomadre.foragersinsight.common.item.AmadouCapItem;
 import com.tiomadre.foragersinsight.core.other.FarmingXPEvents;
@@ -24,7 +26,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeMod;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -183,7 +184,7 @@ public class SuspiciousLitterBlockEntity extends BlockEntity {
     }
 
     private static int getLuckOfTheTreesLevel(Player player, ItemStack brushStack) {
-        int enchantmentLevel = EnchantmentHelper.getItemEnchantmentLevel(FIEnchantments.LUCK_OF_THE_TREES.get(), brushStack);
+        int enchantmentLevel = FIEnchantments.level(player.registryAccess(), FIEnchantments.LUCK_OF_THE_TREES, brushStack);
         return AmadouCapItem.applyLuckOfTheTrees(player, enchantmentLevel);
     }
 
@@ -226,8 +227,8 @@ public class SuspiciousLitterBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (this.brusher != null) {
             tag.putUUID(NBT_BRUSHER, this.brusher);
         }
@@ -236,20 +237,20 @@ public class SuspiciousLitterBlockEntity extends BlockEntity {
         tag.putLong(NBT_COOLDOWN_ENDS, this.cooldownEndsAtTick);
         tag.putLong(NBT_RESET_AT, this.brushResetsAtTick);
         if (!this.revealedItem.isEmpty()) {
-            tag.put(NBT_REVEALED_ITEM, this.revealedItem.save(new CompoundTag()));
+            tag.put(NBT_REVEALED_ITEM, this.revealedItem.saveOptional(registries));
         }
     }
 
     @Override
-    public void load(@NotNull CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.brusher = tag.hasUUID(NBT_BRUSHER) ? tag.getUUID(NBT_BRUSHER) : null;
         this.brushTicks = tag.getInt(NBT_BRUSH_TICKS);
         this.luckOfTheTreesLevel = tag.getInt(NBT_LUCK_OF_THE_TREES);
         this.cooldownEndsAtTick = tag.getLong(NBT_COOLDOWN_ENDS);
         this.brushResetsAtTick = tag.getLong(NBT_RESET_AT);
         if (tag.contains(NBT_REVEALED_ITEM)) {
-            this.revealedItem = ItemStack.of(tag.getCompound(NBT_REVEALED_ITEM));
+            this.revealedItem = ItemStack.parseOptional(registries, tag.getCompound(NBT_REVEALED_ITEM));
         } else {
             this.revealedItem = ItemStack.EMPTY;
             this.luckOfTheTreesLevel = 0;
@@ -257,9 +258,9 @@ public class SuspiciousLitterBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        saveAdditional(tag);
+        saveAdditional(tag, registries);
         return tag;
     }
 
@@ -269,7 +270,7 @@ public class SuspiciousLitterBlockEntity extends BlockEntity {
     }
 
     private static double getReachDistanceSqr(Player player) {
-        double reachDistance = player.getAttributeValue(ForgeMod.BLOCK_REACH.get());
+        double reachDistance = player.blockInteractionRange();
         if (reachDistance <= 0.0D) {
             reachDistance = 5.0D;
         }

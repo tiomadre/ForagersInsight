@@ -39,12 +39,12 @@ public final class FIForageLoot {
     public static class FIForagingFinds implements LootTableSubProvider {
 
         @Override
-        public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
-            output.accept(FIForageLoot.SUSPICIOUS_LEAF_LITTER_OAK, suspiciousLitterOak());
-            output.accept(FIForageLoot.SUSPICIOUS_LEAF_LITTER_BIRCH, suspiciousLitterBirch());
-            output.accept(FIForageLoot.SUSPICIOUS_LEAF_LITTER_SPRUCE, suspiciousLitterSpruce());
-            output.accept(FIForageLoot.SUSPICIOUS_LEAF_LITTER_DARK_OAK, suspiciousLitterDarkOak());
-            output.accept(FIForageLoot.SUSPICIOUS_LEAF_LITTER_FLOWER, suspiciousLitterFlower());
+        public void generate(BiConsumer<net.minecraft.resources.ResourceKey<LootTable>, LootTable.Builder> output) {
+            output.accept(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, FIForageLoot.SUSPICIOUS_LEAF_LITTER_OAK), suspiciousLitterOak());
+            output.accept(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, FIForageLoot.SUSPICIOUS_LEAF_LITTER_BIRCH), suspiciousLitterBirch());
+            output.accept(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, FIForageLoot.SUSPICIOUS_LEAF_LITTER_SPRUCE), suspiciousLitterSpruce());
+            output.accept(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, FIForageLoot.SUSPICIOUS_LEAF_LITTER_DARK_OAK), suspiciousLitterDarkOak());
+            output.accept(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, FIForageLoot.SUSPICIOUS_LEAF_LITTER_FLOWER), suspiciousLitterFlower());
         }
 
         private static LootTable.Builder suspiciousLitterOak() {

@@ -2,16 +2,15 @@ package com.tiomadre.foragersinsight.common.gui;
 
 import com.tiomadre.foragersinsight.core.registry.FIMenuTypes;
 import com.tiomadre.foragersinsight.data.server.tags.FITags;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 public class HandbasketMenu extends AbstractContainerMenu {
@@ -35,9 +34,7 @@ public class HandbasketMenu extends AbstractContainerMenu {
     public HandbasketMenu(int id, Inventory playerInv, ItemStack basketStack, int basketSlotIndex) {
         super(FIMenuTypes.HANDBASKET_MENU.get(), id);
         this.basketStack = basketStack;
-        this.basketInv = basketStack
-                .getCapability(ForgeCapabilities.ITEM_HANDLER)
-                .orElseThrow(() -> new IllegalStateException("Missing handler"));
+        this.basketInv = com.tiomadre.foragersinsight.common.item.HandbasketItem.inventory(basketStack);
         this.basketSlotIndex = basketSlotIndex;
         // basket’s 2×5 griddy
         for (int row = 0; row < BASKET_ROWS; row++) {
@@ -66,8 +63,8 @@ public class HandbasketMenu extends AbstractContainerMenu {
             addSlot(createPlayerSlot(playerInv, col, x, HOTBAR_Y));
         }
     }
-    public HandbasketMenu(int id, Inventory inv, FriendlyByteBuf buf) {
-        this(id, inv, buf.readItem(), buf.readVarInt());
+    public HandbasketMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
+        this(id, inv, ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readVarInt());
     }
     @Override
     public @NotNull ItemStack quickMoveStack(@NotNull Player player, int index) {
@@ -80,7 +77,7 @@ public class HandbasketMenu extends AbstractContainerMenu {
         ItemStack copyOfSourceStack = sourceStack.copy();
 
         // no basket in itself
-        if (ItemStack.isSameItemSameTags(sourceStack, this.basketStack)) {
+        if (ItemStack.isSameItemSameComponents(sourceStack, this.basketStack)) {
             return ItemStack.EMPTY;
         }
 

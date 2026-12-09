@@ -68,7 +68,7 @@ public class StropItem extends Item {
             return;
         }
 
-        int elapsedTicks = this.getUseDuration(strop) - remainingUseDuration;
+        int elapsedTicks = this.getUseDuration(strop, player) - remainingUseDuration;
         playStroppingSound(level, player, elapsedTicks);
 
         if (elapsedTicks < REPAIR_DELAY_TICKS || elapsedTicks % REPAIR_INTERVAL_TICKS != 0) {
@@ -77,13 +77,13 @@ public class StropItem extends Item {
 
         if (!level.isClientSide) {
             tool.setDamageValue(Math.max(0, tool.getDamageValue() - REPAIR_AMOUNT));
-            strop.hurtAndBreak(2, player, user -> user.broadcastBreakEvent(EquipmentSlot.OFFHAND));
+            strop.hurtAndBreak(2, player, EquipmentSlot.OFFHAND);
             player.awardStat(Stats.ITEM_USED.get(this));
         }
     }
 
     @Override
-    public int getUseDuration(@NotNull ItemStack stack) {
+    public int getUseDuration(@NotNull ItemStack stack, LivingEntity entity) {
         return USE_DURATION_TICKS;
     }
     @Override

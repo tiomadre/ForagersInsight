@@ -1,0 +1,37 @@
+{
+  "parent": "foragersinsight:adventure/foragers_insight",
+  "criteria": {
+    "pick_up_mallet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:tools/mallet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.foragersinsight.adventure.stop_hammer_time.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "foragersinsight:flint_mallet"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.foragersinsight.adventure.stop_hammer_time.title"
+    },
+    "x": 3,
+    "y": 0
+  },
+  "requirements": [
+    [
+      "pick_up_mallet"
+    ]
+  ]
+}

@@ -1,25 +1,28 @@
 package com.tiomadre.foragersinsight.data.client;
 
+import net.minecraft.core.registries.Registries;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import com.teamabnormals.blueprint.core.data.client.BlueprintBlockStateProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public abstract class FIBlockStatesHelper extends BlueprintBlockStateProvider {
     public FIBlockStatesHelper(PackOutput output, String modid, ExistingFileHelper helper) {
         super(output, modid, helper);
     }
 
-    public static ResourceLocation loc(RegistryObject<? extends Block> block) {
+    public static ResourceLocation loc(DeferredHolder<Block, ? extends Block> block) {
         return loc(block.get());
     }
 
     public static ResourceLocation loc(Block block) {
-        return ForgeRegistries.BLOCKS.getKey(block);
+        return BuiltInRegistries.BLOCK.getKey(block);
     }
 
     public static ResourceLocation modTexture(String string) {
@@ -27,12 +30,12 @@ public abstract class FIBlockStatesHelper extends BlueprintBlockStateProvider {
     }
 
     public static ResourceLocation concatRL(ResourceLocation loc, String str) {
-        return new ResourceLocation(loc.getNamespace(), loc.getPath() + str);
+        return ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), loc.getPath() + str);
     }
 
     public static ResourceLocation itemTexture(Block item) {
         ResourceLocation loc = loc(item);
-        return new ResourceLocation(loc.getNamespace(), "item/" + loc.getPath());
+        return ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), "item/" + loc.getPath());
     }
 
 }

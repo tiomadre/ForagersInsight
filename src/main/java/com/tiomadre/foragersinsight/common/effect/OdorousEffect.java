@@ -22,30 +22,30 @@ public class OdorousEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         if (entity.level().isClientSide()) {
-            return;
+            return true;
         }
 
-        MobEffectInstance odorous = entity.getEffect(this);
+        MobEffectInstance odorous = entity.getEffect(FIMobEffects.ODOROUS);
         if (odorous == null) {
-            return;
+            return true;
         }
 
         int extraDrainTicks = getCounterbalanceDrainTicks(entity);
 
         if (extraDrainTicks <= 0
                 || entity.tickCount % EXTRA_DRAIN_INTERVAL != 0) {
-            return;
+            return true;
         }
 
         int newDuration = odorous.getDuration() - extraDrainTicks;
 
-        entity.removeEffect(this);
+        entity.removeEffect(FIMobEffects.ODOROUS);
 
         if (newDuration > 0) {
             entity.addEffect(new MobEffectInstance(
-                    this,
+                    FIMobEffects.ODOROUS,
                     newDuration,
                     odorous.getAmplifier(),
                     odorous.isAmbient(),
@@ -53,15 +53,16 @@ public class OdorousEffect extends MobEffect {
                     odorous.showIcon()
             ));
         }
+        return true;
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return true;
     }
 
     private static int getCounterbalanceDrainTicks(LivingEntity entity) {
-        if (entity.hasEffect(FIMobEffects.BLOOM.get())) {
+        if (entity.hasEffect(FIMobEffects.BLOOM)) {
             return BLOOM_EXTRA_DRAIN_TICKS;
         }
 

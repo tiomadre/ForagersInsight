@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.common.block;
 
+import net.minecraft.world.ItemInteractionResult;
+
 import com.tiomadre.foragersinsight.common.block.entity.SapTrapBlockEntity;
 import com.tiomadre.foragersinsight.common.item.BaitItem;
 import com.tiomadre.foragersinsight.core.registry.FIMobEffects;
@@ -69,18 +71,18 @@ public class SapTrapBlock extends FoliageMatBlock implements EntityBlock {
         return SHAPE;
     }
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable BlockGetter level, @NotNull List<Component> tooltip,
+    public void appendHoverText(@NotNull ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, @NotNull List<Component> tooltip,
                                 @NotNull TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.foragersinsight.sap_trap.baits").withStyle(net.minecraft.ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.foragersinsight.sap_trap.potent_baits").withStyle(net.minecraft.ChatFormatting.DARK_GREEN));
     }
 
     @Override
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
+    protected ItemInteractionResult useItemOn(ItemStack stack, @NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
                                           @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         ItemStack heldStack = player.getItemInHand(hand);
         if (!(level.getBlockEntity(pos) instanceof SapTrapBlockEntity sapTrap)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (sapTrap.hasBait()) {
@@ -91,11 +93,11 @@ public class SapTrapBlock extends FoliageMatBlock implements EntityBlock {
                 }
                 level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.8F, 1.0F);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
         if (!BaitItem.isBait(heldStack)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (!level.isClientSide) {
@@ -105,7 +107,7 @@ public class SapTrapBlock extends FoliageMatBlock implements EntityBlock {
             }
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8F, 1.0F);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
@@ -130,7 +132,7 @@ public class SapTrapBlock extends FoliageMatBlock implements EntityBlock {
         boolean baitWasEaten = false;
         for (LivingEntity livingEntity : level.getEntitiesOfClass(LivingEntity.class, trapArea)) {
             int duration = getStuckDuration(level, pos, livingEntity);
-            livingEntity.addEffect(new MobEffectInstance(FIMobEffects.STUCK.get(), duration, 0, false, true, true));
+            livingEntity.addEffect(new MobEffectInstance(FIMobEffects.STUCK, duration, 0, false, true, true));
             baitWasEaten = baitWasEaten || isEatingBait(level, pos, livingEntity);
         }
 

@@ -1,6 +1,10 @@
 package com.tiomadre.foragersinsight.common.block;
 
-import net.minecraftforge.registries.ForgeRegistries;
+import com.mojang.serialization.MapCodec;
+
+import net.minecraft.core.registries.Registries;
+
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.tiomadre.foragersinsight.common.block.entity.DiffuserBlockEntity;
 import com.tiomadre.foragersinsight.data.server.recipes.FIDiffusingRecipes;
 import com.tiomadre.foragersinsight.core.registry.FIBlockEntityTypes;
@@ -40,11 +44,17 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class DiffuserBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+    public static final MapCodec<DiffuserBlock> CODEC = simpleCodec(DiffuserBlock::new);
+
+    @Override
+    protected MapCodec<? extends DiffuserBlock> codec() {
+        return CODEC;
+    }
+
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final VoxelShape SHAPE = Shapes.or(
@@ -66,8 +76,8 @@ public class DiffuserBlock extends BaseEntityBlock implements SimpleWaterloggedB
         return new DiffuserBlockEntity(pos, state);
     }
     @Override
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
-                                          @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
+    public @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
+                                          @NotNull Player player, @NotNull BlockHitResult hit) {
         BlockEntity entity = level.getBlockEntity(pos);
         if (!(entity instanceof DiffuserBlockEntity diffuser)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -76,7 +86,7 @@ public class DiffuserBlock extends BaseEntityBlock implements SimpleWaterloggedB
         if (!level.isClientSide) {
 
             if (player instanceof ServerPlayer serverPlayer) {
-                NetworkHooks.openScreen(serverPlayer, diffuser, pos);
+                serverPlayer.openMenu(diffuser, pos);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -88,8 +98,8 @@ public class DiffuserBlock extends BaseEntityBlock implements SimpleWaterloggedB
         super.setPlacedBy(level, pos, state, placer, stack);
         if (!level.isClientSide) {
             BlockEntity entity = level.getBlockEntity(pos);
-            if (entity instanceof DiffuserBlockEntity diffuser && stack.hasTag()) {
-                if (diffuser.applyItemData(stack.getTag())) {
+            if (entity instanceof DiffuserBlockEntity diffuser) {
+                if (diffuser.applyItemData(stack)) {
                     level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
                 }
             }
@@ -224,7 +234,7 @@ public class DiffuserBlock extends BaseEntityBlock implements SimpleWaterloggedB
         if (scent.particle() == null) {
             return null;
         }
-        return ForgeRegistries.PARTICLE_TYPES.getValue(scent.particle()) instanceof SimpleParticleType particle
+        return BuiltInRegistries.PARTICLE_TYPE.get(scent.particle()) instanceof SimpleParticleType particle
                 ? particle
                 : null;
     }

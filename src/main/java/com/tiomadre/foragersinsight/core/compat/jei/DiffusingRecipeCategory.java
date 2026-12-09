@@ -56,7 +56,7 @@ public class DiffusingRecipeCategory implements IRecipeCategory<FIDiffusingRecip
     public DiffusingRecipeCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createDrawable(TEXTURE, 0, 0, WIDTH, HEIGHT);
         this.arrow = guiHelper.createDrawable(TEXTURE, ARROW_U, ARROW_V, ARROW_WIDTH, ARROW_HEIGHT);
-        this.icon = guiHelper.createDrawableItemLike(FIBlocks.DIFFUSER.get());
+        this.icon = guiHelper.createDrawableIngredient(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, new ItemStack(FIBlocks.DIFFUSER.get()));
     }
 
     @Override

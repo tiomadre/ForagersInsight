@@ -9,12 +9,14 @@ import org.jetbrains.annotations.NotNull;
 public class MedicinalEffect extends MobEffect {
     //This effect removes any Poison and Wither effects on the affected unit and heals per effect removed.
     //Healing only occurs on the initial trigger. For the remainder of the duration, Poison and Wither cannot be reapplied.
+    public static final String HEALED_TAG = "foragersinsight:medicinal_healed";
+
     public MedicinalEffect() {
         super(MobEffectCategory.BENEFICIAL, 0x0a5f38);
     }
     @Override
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
-        if (!entity.getPersistentData().getBoolean("foragersinsight:medicinal_healed")) {
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+        if (!entity.getPersistentData().getBoolean(HEALED_TAG)) {
             int removalCount = 0;
             if (entity.hasEffect(MobEffects.POISON)) {
                 removalCount++;
@@ -26,20 +28,16 @@ public class MedicinalEffect extends MobEffect {
             if (heartsToHeal > 0) {
                 entity.heal(heartsToHeal * (2.0F + (amplifier * 1.0F)));//Healing increased by 1/2 Heart per rank.
             }
-            entity.getPersistentData().putBoolean("foragersinsight:medicinal_healed", true);
+            entity.getPersistentData().putBoolean(HEALED_TAG, true);
         }
         entity.removeEffect(MobEffects.POISON);
         entity.removeEffect(MobEffects.WITHER);
+        return true;
     }
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return true;
     }
 
-    // When effects end, remove mark.
-    @Override
-    public void removeAttributeModifiers(@NotNull LivingEntity entity, @NotNull AttributeMap attributeMap, int amplifier) {
-        super.removeAttributeModifiers(entity, attributeMap, amplifier);
-        entity.getPersistentData().remove("foragersinsight:medicinal_healed");
-    }
+
 }

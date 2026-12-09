@@ -1,5 +1,9 @@
 package com.tiomadre.foragersinsight.core.registry;
 
+import net.minecraft.core.registries.Registries;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+
 import com.tiomadre.foragersinsight.common.block.*;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import com.google.common.collect.ImmutableList;
@@ -35,9 +39,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.*;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import net.minecraftforge.data.event.GatherDataEvent;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 import vectorwing.farmersdelight.common.block.MushroomColonyBlock;
 import vectorwing.farmersdelight.common.registry.ModBlocks;
@@ -55,30 +58,40 @@ import static com.tiomadre.foragersinsight.core.registry.FIItems.*;
 import static com.tiomadre.foragersinsight.core.registry.FIItems.BLEWIT_MUSHROOM;
 
 public class FILoot extends LootTableProvider {
-    protected static final LootItemCondition.Builder HAS_SILK_TOUCH = MatchTool.toolMatches(ItemPredicate.Builder.item().hasEnchantment(new EnchantmentPredicate(Enchantments.SILK_TOUCH, MinMaxBounds.Ints.atLeast(1))));
-    protected static final LootItemCondition.Builder HAS_NO_SILK_TOUCH = HAS_SILK_TOUCH.invert();
-    protected static final LootItemCondition.Builder HAS_SHEARS = MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS, FIItems.FLINT_SHEARS.get()));
-    private static final LootItemCondition.Builder HAS_SHEARS_OR_SILK_TOUCH = HAS_SHEARS.or(HAS_SILK_TOUCH);
-    private static final LootItemCondition.Builder HAS_NO_SHEARS_OR_SILK_TOUCH = HAS_SHEARS_OR_SILK_TOUCH.invert();
     private static final float[] NORMAL_LEAVES_STICK_CHANCES = new float[]{0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
 
 
     public FILoot(GatherDataEvent e) {
-        super(e.getGenerator().getPackOutput(), BuiltInLootTables.all(), ImmutableList.of(
+        super(e.getGenerator().getPackOutput(), Set.of(), ImmutableList.of(
                 new LootTableProvider.SubProviderEntry(FIBlockLoot::new, LootContextParamSets.BLOCK),
-                new LootTableProvider.SubProviderEntry(FIForageLoot.FIForagingFinds::new, LootContextParamSets.ARCHAEOLOGY)));
+                new LootTableProvider.SubProviderEntry(registries -> new FIForageLoot.FIForagingFinds(), LootContextParamSets.ARCHAEOLOGY)), e.getLookupProvider());
 
     }
 
-    @Override
-    protected void validate(@NotNull Map<ResourceLocation, LootTable> map, @NotNull ValidationContext context) {
-    }
 
     private static class FIBlockLoot extends BlockLootSubProvider {
         private static final Set<Item> EXPLOSION_RESISTANT = Stream.of(Blocks.DRAGON_EGG, Blocks.BEACON, Blocks.CONDUIT, Blocks.SKELETON_SKULL, Blocks.WITHER_SKELETON_SKULL, Blocks.PLAYER_HEAD, Blocks.ZOMBIE_HEAD, Blocks.CREEPER_HEAD, Blocks.DRAGON_HEAD, Blocks.PIGLIN_HEAD, Blocks.SHULKER_BOX, Blocks.BLACK_SHULKER_BOX, Blocks.BLUE_SHULKER_BOX, Blocks.BROWN_SHULKER_BOX, Blocks.CYAN_SHULKER_BOX, Blocks.GRAY_SHULKER_BOX, Blocks.GREEN_SHULKER_BOX, Blocks.LIGHT_BLUE_SHULKER_BOX, Blocks.LIGHT_GRAY_SHULKER_BOX, Blocks.LIME_SHULKER_BOX, Blocks.MAGENTA_SHULKER_BOX, Blocks.ORANGE_SHULKER_BOX, Blocks.PINK_SHULKER_BOX, Blocks.PURPLE_SHULKER_BOX, Blocks.RED_SHULKER_BOX, Blocks.WHITE_SHULKER_BOX, Blocks.YELLOW_SHULKER_BOX).map(ItemLike::asItem).collect(Collectors.toSet());
 
-        protected FIBlockLoot() {
-            super(EXPLOSION_RESISTANT, FeatureFlags.REGISTRY.allFlags());
+        private final LootItemCondition.Builder HAS_SILK_TOUCH;
+        private final LootItemCondition.Builder HAS_NO_SILK_TOUCH;
+        private final LootItemCondition.Builder HAS_SHEARS;
+        private final LootItemCondition.Builder HAS_SHEARS_OR_SILK_TOUCH;
+        private final LootItemCondition.Builder HAS_NO_SHEARS_OR_SILK_TOUCH;
+        private final net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> fortune;
+
+        protected FIBlockLoot(net.minecraft.core.HolderLookup.Provider registries) {
+            super(EXPLOSION_RESISTANT, FeatureFlags.REGISTRY.allFlags(), registries);
+            var enchantments = registries.lookupOrThrow(Registries.ENCHANTMENT);
+            fortune = enchantments.getOrThrow(Enchantments.FORTUNE);
+            HAS_SILK_TOUCH = MatchTool.toolMatches(ItemPredicate.Builder.item().withSubPredicate(
+                    net.minecraft.advancements.critereon.ItemSubPredicates.ENCHANTMENTS,
+                    net.minecraft.advancements.critereon.ItemEnchantmentsPredicate.enchantments(
+                            java.util.List.of(new EnchantmentPredicate(enchantments.getOrThrow(Enchantments.SILK_TOUCH),
+                                    MinMaxBounds.Ints.atLeast(1))))));
+            HAS_NO_SILK_TOUCH = HAS_SILK_TOUCH.invert();
+            HAS_SHEARS = MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS, FIItems.FLINT_SHEARS.get()));
+            HAS_SHEARS_OR_SILK_TOUCH = HAS_SHEARS.or(HAS_SILK_TOUCH);
+            HAS_NO_SHEARS_OR_SILK_TOUCH = HAS_SHEARS_OR_SILK_TOUCH.invert();
         }
 
         private static final LootItemCondition.Builder HAS_KNIFE = MatchTool.toolMatches(ItemPredicate.Builder.item().of(FITags.ItemTag.TOOLS_KNIVES));
@@ -102,7 +115,7 @@ public class FILoot extends LootTableProvider {
                             .withPool(LootPool.lootPool().when(isUpperOrLower(ROSELLE_CROP))
                                     .add(LootItem.lootTableItem(ROSELLE_CALYX.get())
                                             .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1)))
-                                            .apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.BLOCK_FORTUNE, 0.5714285f, 3)))
+                                            .apply(ApplyBonusCount.addBonusBinomialDistributionCount(fortune, 0.5714285f, 3)))
                                     .when(stateCond(ROSELLE_CROP, RoseCropBlock.AGE, RoseCropBlock.MAX_AGE)))
                             .withPool(LootPool.lootPool().add(LootItem.lootTableItem(ROSELLE_PETALS.get())
                                     .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2)))
@@ -247,7 +260,7 @@ public class FILoot extends LootTableProvider {
                                                     4
                                             )))));
         }
-            private LootTable.Builder createMushroomColonyDrops(RegistryObject<? extends Block> colonyBlock, ItemLike colonyDrop, ItemLike mushroomDrop) {
+            private LootTable.Builder createMushroomColonyDrops(DeferredHolder<Block, ? extends Block> colonyBlock, ItemLike colonyDrop, ItemLike mushroomDrop) {
                 return LootTable.lootTable().withPool(this.applyExplosionCondition(colonyBlock.get(), LootPool.lootPool()
                                 .add(LootItem.lootTableItem(colonyDrop))
                                 .when(stateCond(colonyBlock, MushroomColonyBlock.COLONY_AGE, 3))
@@ -265,7 +278,7 @@ public class FILoot extends LootTableProvider {
                     .withPool(LootPool.lootPool()
                             .when(HAS_NO_SHEARS_OR_SILK_TOUCH)
                             .add(this.applyExplosionCondition(leaves, LootItem.lootTableItem(Blocks.LILAC)))
-                            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, VanillaBlockLoot.NORMAL_LEAVES_SAPLING_CHANCES)));
+                            .when(BonusLevelTableCondition.bonusLevelFlatChance(fortune, VanillaBlockLoot.NORMAL_LEAVES_SAPLING_CHANCES)));
         }
         private LootTable.Builder createLeafDrops(Block leaves) {
             return LootTable.lootTable()
@@ -277,10 +290,10 @@ public class FILoot extends LootTableProvider {
                             .when(HAS_NO_SHEARS_OR_SILK_TOUCH)
                             .add(this.applyExplosionDecay(leaves, LootItem.lootTableItem(Items.STICK)
                                             .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
-                                    .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES))));
+                                    .when(BonusLevelTableCondition.bonusLevelFlatChance(fortune, NORMAL_LEAVES_STICK_CHANCES))));
         }
 
-        private void createFlowerBushDrops(RegistryObject<? extends Block> registryBlock, RegistryObject<Item> registrySeed, Item originalFlower, IntegerProperty ageProperty, int maxAge) {
+        private void createFlowerBushDrops(DeferredHolder<Block, ? extends Block> registryBlock, DeferredHolder<Item, Item> registrySeed, Item originalFlower, IntegerProperty ageProperty, int maxAge) {
             Block bush = registryBlock.get();
             Item seed = registrySeed.get();
             this.add(bush, this.applyExplosionDecay(seed, LootTable.lootTable()
@@ -291,20 +304,20 @@ public class FILoot extends LootTableProvider {
                                     .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1))))
                             .when(stateCond(registryBlock, ageProperty, maxAge)).when(HAS_KNIFE))
                     .withPool(LootPool.lootPool().add(LootItem.lootTableItem(seed)
-                            .when(stateCond(registryBlock, ageProperty, maxAge)).apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.BLOCK_FORTUNE, 0.5714285f, 3))))));
+                            .when(stateCond(registryBlock, ageProperty, maxAge)).apply(ApplyBonusCount.addBonusBinomialDistributionCount(fortune, 0.5714285f, 3))))));
         }
 
-        private LootTable.Builder createBountifulLeavesDrops(RegistryObject<? extends Block> leafBlock, ItemLike sapling) {
+        private LootTable.Builder createBountifulLeavesDrops(DeferredHolder<Block, ? extends Block> leafBlock, ItemLike sapling) {
             BountifulLeavesBlock block = (BountifulLeavesBlock) leafBlock.get();
             return createSilkTouchOrShearsDispatchTable(block,
                     this.applyExplosionCondition(block,
                                     LootItem.lootTableItem(sapling))
-                            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, VanillaBlockLoot.NORMAL_LEAVES_SAPLING_CHANCES)))
+                            .when(BonusLevelTableCondition.bonusLevelFlatChance(fortune, VanillaBlockLoot.NORMAL_LEAVES_SAPLING_CHANCES)))
                     .withPool(LootPool.lootPool()
                             .when(HAS_NO_SHEARS_OR_SILK_TOUCH)
                             .add(this.applyExplosionDecay(block, LootItem.lootTableItem(Items.STICK)
                                             .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
-                                    .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES))))
+                                    .when(BonusLevelTableCondition.bonusLevelFlatChance(fortune, NORMAL_LEAVES_STICK_CHANCES))))
                     .withPool(LootPool.lootPool()
                             .when(HAS_NO_SHEARS_OR_SILK_TOUCH).when(stateCond(leafBlock, BountifulLeavesBlock.AGE, BountifulLeavesBlock.MAX_AGE))
                             .add(this.applyExplosionCondition(block, LootItem.lootTableItem(block.getBounty()))));
@@ -314,39 +327,39 @@ public class FILoot extends LootTableProvider {
             return createSilkTouchOrShearsDispatchTable(leaves,
                     this.applyExplosionCondition(leaves,
                                     LootItem.lootTableItem(sapling))
-                            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, VanillaBlockLoot.NORMAL_LEAVES_SAPLING_CHANCES)))
+                            .when(BonusLevelTableCondition.bonusLevelFlatChance(fortune, VanillaBlockLoot.NORMAL_LEAVES_SAPLING_CHANCES)))
                     .withPool(LootPool.lootPool()
                             .when(HAS_NO_SHEARS_OR_SILK_TOUCH)
                             .add(this.applyExplosionDecay(leaves, LootItem.lootTableItem(Items.STICK)
                                             .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
-                                    .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES))));
+                                    .when(BonusLevelTableCondition.bonusLevelFlatChance(fortune, NORMAL_LEAVES_STICK_CHANCES))));
         }
 
-        public static LootItemCondition.Builder stateCond(RegistryObject<? extends Block> block, String value) {
+        public static LootItemCondition.Builder stateCond(DeferredHolder<Block, ? extends Block> block, String value) {
             return LootItemBlockStatePropertyCondition.hasBlockStateProperties(block.get())
                     .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(RoseCropBlock.HALF, value));
         }
 
-        private static LootItemCondition.Builder isUpper(RegistryObject<? extends Block> block) {
+        private static LootItemCondition.Builder isUpper(DeferredHolder<Block, ? extends Block> block) {
             return stateCond(block, DoubleBlockHalf.UPPER.toString());
         }
 
-        private static LootItemCondition.Builder isLower(RegistryObject<? extends Block> block) {
+        private static LootItemCondition.Builder isLower(DeferredHolder<Block, ? extends Block> block) {
             return stateCond(block, DoubleBlockHalf.LOWER.toString());
         }
 
-        private static LootItemCondition.Builder isUpperOrLower(RegistryObject<? extends Block> block) {
+        private static LootItemCondition.Builder isUpperOrLower(DeferredHolder<Block, ? extends Block> block) {
             return isUpper(block).or(isLower(block));
         }
 
-        private static LootItemCondition.Builder stateCond(RegistryObject<? extends Block> block, Property<Integer> property, int value) {
+        private static LootItemCondition.Builder stateCond(DeferredHolder<Block, ? extends Block> block, Property<Integer> property, int value) {
             return LootItemBlockStatePropertyCondition.hasBlockStateProperties(block.get())
                     .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(property, value));
         }
 
         @Override
         public @NotNull Iterable<Block> getKnownBlocks() {
-            return ForgeRegistries.BLOCKS.getValues().stream().filter(block -> Objects.requireNonNull(ForgeRegistries.BLOCKS.getKey(block)).getNamespace().equals(ForagersInsight.MOD_ID)).collect(Collectors.toSet());
+            return BuiltInRegistries.BLOCK.stream().filter(block -> Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(block)).getNamespace().equals(ForagersInsight.MOD_ID)).collect(Collectors.toSet());
         }
     }
 }

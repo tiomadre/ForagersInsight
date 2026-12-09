@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.common.block.feasts;
 
+import net.minecraft.world.ItemInteractionResult;
+
 import com.tiomadre.foragersinsight.data.server.tags.FITags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -91,9 +93,9 @@ public class RainbowSandwichFeastBlock extends Block {
     }
 
     @Override
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, @NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         if (!player.getItemInHand(hand).is(FITags.ItemTag.TOOLS_KNIVES)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
 
         int bites = state.getValue(BITES);
@@ -109,7 +111,7 @@ public class RainbowSandwichFeastBlock extends Block {
                 direction.getStepX() * 0.15D, 0.05D, direction.getStepZ() * 0.15D);
         level.addFreshEntity(servingEntity);
 
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     @Override

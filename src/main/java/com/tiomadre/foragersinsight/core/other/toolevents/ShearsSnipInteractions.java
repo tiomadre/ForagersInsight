@@ -1,5 +1,9 @@
 package com.tiomadre.foragersinsight.core.other.toolevents;
 
+import net.minecraft.world.entity.LivingEntity;
+
+import net.neoforged.fml.common.EventBusSubscriber;
+
 import com.tiomadre.foragersinsight.common.block.BountifulLeavesBlock;
 import com.tiomadre.foragersinsight.common.block.HangingLilacLeavesBlock;
 import com.tiomadre.foragersinsight.common.block.SpruceTipBlock;
@@ -27,10 +31,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import vectorwing.farmersdelight.common.block.MushroomColonyBlock;
 import vectorwing.farmersdelight.common.block.TomatoBlock;
 import com.tiomadre.foragersinsight.common.utility.TextUtils;
@@ -41,14 +45,14 @@ import java.util.function.Predicate;
 
 // Snip Interactions (Shears Right Click)
 // Drops from snipping are collected and dropped near the player.
-@Mod.EventBusSubscriber(modid = ForagersInsight.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = ForagersInsight.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
 public class ShearsSnipInteractions {
 
     private static final long CHICKEN_SHEAR_COOLDOWN = 2_400L; // 2 min CD per chicken
     private static final float FORTUNE_PROC_CHANCE = 0.20F;
 
-    private static int getFortuneLevel(ItemStack tool) {
-        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
+    private static int getFortuneLevel(Level level, ItemStack tool) {
+        return com.tiomadre.foragersinsight.core.registry.FIEnchantments.level(level.registryAccess(), Enchantments.FORTUNE, tool);
     }
 
     private static boolean isShears(ItemStack stack) {
@@ -69,7 +73,7 @@ public class ShearsSnipInteractions {
     }
 
     private static void damageTool(ItemStack tool, Player player, InteractionHand hand) {
-        tool.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+        tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
     }
 
     private static void triggerTreeShearAdvancement(Player player) {
@@ -152,7 +156,7 @@ public class ShearsSnipInteractions {
             if (age >= HangingLilacLeavesBlock.MAX_AGE) {
                 event.setCanceled(true);
 
-                int extraDrops = rollFortuneExtras(rand, getFortuneLevel(tool));
+                int extraDrops = rollFortuneExtras(rand, getFortuneLevel(level, tool));
                 ItemStack drop = new ItemStack(FIItems.LILAC_BLOOM.get(), 2 + extraDrops);
                 dropItemInFront(level, player, drop);
 
@@ -171,7 +175,7 @@ public class ShearsSnipInteractions {
             if (age >= BountifulLeavesBlock.MAX_AGE) {
                 event.setCanceled(true);
 
-                int extraDrops = rollFortuneExtras(rand, getFortuneLevel(tool));
+                int extraDrops = rollFortuneExtras(rand, getFortuneLevel(level, tool));
                 // snip 2 apple or acorns, plus fortune
                 Item bountyItem = leavesBlock.getBounty();
                 ItemStack drop = new ItemStack(bountyItem, 2 + extraDrops);
@@ -192,7 +196,7 @@ public class ShearsSnipInteractions {
                 event.setCanceled(true);
 
                 //snip 2 spruce tips plus fortune
-                int fortune = getFortuneLevel(tool);
+                int fortune = getFortuneLevel(level, tool);
                 int extra = fortune > 0 ? rand.nextInt(fortune + 1) : 0;
                 ItemStack drop = new ItemStack(FIItems.SPRUCE_TIPS.get(), 2 + extra);
                 dropItemInFront(level, player, drop);
@@ -216,7 +220,7 @@ public class ShearsSnipInteractions {
             );
             if (broken <= 0) return;
 
-            int extraDrops = rollFortuneExtras(rand, getFortuneLevel(tool));
+            int extraDrops = rollFortuneExtras(rand, getFortuneLevel(level, tool));
             for (int i = 0; i < broken; i++) {
                 ItemStack kelpDrop = new ItemStack(Items.KELP, 1 + extraDrops);
                 dropItemInFront(level, player, kelpDrop);
@@ -232,9 +236,9 @@ public class ShearsSnipInteractions {
             if (age > 0) {
                 event.setCanceled(true);
 
-                int extraDrops = rollFortuneExtras(rand, getFortuneLevel(tool));
+                int extraDrops = rollFortuneExtras(rand, getFortuneLevel(level, tool));
                 // snip 1 mushroom, plus fortune
-                ItemStack drop = new ItemStack(mushroomColony.mushroomType.get(), 1 + extraDrops);
+                ItemStack drop = new ItemStack(mushroomColony.mushroomType.value(), 1 + extraDrops);
                 dropItemInFront(level, player, drop);
 
                 level.setBlock(pos, state.setValue(MushroomColonyBlock.COLONY_AGE, age - 1), Block.UPDATE_ALL);
@@ -252,7 +256,7 @@ public class ShearsSnipInteractions {
             if (broken > 0) {
                 event.setCanceled(true);
 
-                int fortune = getFortuneLevel(tool);
+                int fortune = getFortuneLevel(level, tool);
                 int extra = fortune > 0 ? rand.nextInt(fortune + 1) : 0;
                 ItemStack drop = new ItemStack(Items.SUGAR_CANE, 1 + extra);
                 dropItemInFront(level, player, drop);
@@ -268,7 +272,7 @@ public class ShearsSnipInteractions {
 
             event.setCanceled(true);
             // snip max berries (3), plus fortune
-            int fortune = getFortuneLevel(tool);
+            int fortune = getFortuneLevel(level, tool);
             int extra = fortune > 0 ? rand.nextInt(fortune + 1) : 0;
             ItemStack drop = new ItemStack(Items.SWEET_BERRIES, 3 + extra);
             dropItemInFront(level, player, drop);
@@ -286,7 +290,7 @@ public class ShearsSnipInteractions {
             event.setCanceled(true);
             int age = state.getValue(TomatoBlock.VINE_AGE);
             if (age == tomatoVine.getMaxAge()) {
-                int extraDrops = rollFortuneExtras(rand, getFortuneLevel(tool));
+                int extraDrops = rollFortuneExtras(rand, getFortuneLevel(level, tool));
                 // snip 2 tomatoes, plus fortune
                 ItemStack tomatoDrop = new ItemStack(
                         vectorwing.farmersdelight.common.registry.ModItems.TOMATO.get(),
@@ -353,7 +357,7 @@ public class ShearsSnipInteractions {
         // snip 2-3 feathers, plus fortune
         RandomSource rand = event.getLevel().getRandom();
         int baseCount = 2 + rand.nextInt(3);
-        int extraFeathers = rollFortuneExtras(rand, getFortuneLevel(tool));
+        int extraFeathers = rollFortuneExtras(rand, getFortuneLevel(event.getLevel(), tool));
 
         ItemStack drop = new ItemStack(Items.FEATHER, baseCount + extraFeathers);
         dropItemInFront(event.getLevel(), player, drop);
@@ -404,7 +408,7 @@ public class ShearsSnipInteractions {
         Level level = event.getLevel();
         RandomSource rand = level.getRandom();
         int baseWoolCount = 2 + rand.nextInt(3);
-        int extraWool = rollFortuneExtras(rand, getFortuneLevel(tool));
+        int extraWool = rollFortuneExtras(rand, getFortuneLevel(level, tool));
 
         ItemStack woolDrop = new ItemStack(getWoolItemByColor(sheep.getColor()), baseWoolCount + extraWool);
         dropItemInFront(level, player, woolDrop);

@@ -23,10 +23,11 @@ public class DiffuserBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip,
+    public void appendHoverText(@NotNull ItemStack stack, TooltipContext context, @NotNull List<Component> tooltip,
                                 @NotNull TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
-        Optional<FIDiffusingRecipes> scent = DiffuserBlockEntity.getScentFromItem(stack);
+        super.appendHoverText(stack, context, tooltip, flag);
+        if (context.registries() == null) return;
+        Optional<FIDiffusingRecipes> scent = DiffuserBlockEntity.getScentFromItem(stack, context.registries());
         if (scent.isPresent()) {
             tooltip.add(Component.translatable("item.foragersinsight.diffuser.tooltip.scent", scent.get().displayName())
                     .withStyle(ChatFormatting.GOLD));
@@ -37,7 +38,7 @@ public class DiffuserBlockItem extends BlockItem {
             tooltip.add(Component.translatable("item.foragersinsight.diffuser.tooltip.ingredients").withStyle(ChatFormatting.GRAY));
         }
 
-        List<ItemStack> ingredients = DiffuserBlockEntity.getIngredientsFromItem(stack);
+        List<ItemStack> ingredients = DiffuserBlockEntity.getIngredientsFromItem(stack, context.registries());
         for (int slot = 0; slot < INGREDIENT_SLOT_COUNT; slot++) {
             ItemStack ingredient = ingredients.get(slot);
             if (ingredient.isEmpty()) {

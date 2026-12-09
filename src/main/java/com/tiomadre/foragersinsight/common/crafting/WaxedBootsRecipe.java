@@ -1,51 +1,53 @@
 package com.tiomadre.foragersinsight.common.crafting;
 
+import net.minecraft.core.registries.Registries;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import com.tiomadre.foragersinsight.core.other.toolevents.WaxedBoots;
 import com.tiomadre.foragersinsight.core.registry.FIRecipeSerializers;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
 public class WaxedBootsRecipe extends CustomRecipe {
     private static final Ingredient HONEYCOMB = Ingredient.of(Items.HONEYCOMB);
     private static final Ingredient HONEYCOMB_BLOCK = Ingredient.of(Items.HONEYCOMB_BLOCK);
 
-    public WaxedBootsRecipe(ResourceLocation id, CraftingBookCategory category) {
-        super(id, category);
+    public WaxedBootsRecipe(CraftingBookCategory category) {
+        super(category);
     }
 
     public static java.util.List<CraftingRecipe> createJeiRecipes() {
         return java.util.List.of(
-                new ShapelessRecipe(ForagersInsight.rl("jei_waxed_boots"), "waxed_boots",
+                new ShapelessRecipe("waxed_boots",
                         CraftingBookCategory.EQUIPMENT, createResult(false), createIngredients(false)),
-                new ShapelessRecipe(ForagersInsight.rl("jei_waxed_boots_honeycomb_block"), "waxed_boots",
+                new ShapelessRecipe("waxed_boots",
                         CraftingBookCategory.EQUIPMENT, createResult(true), createIngredients(true))
         );
     }
 
     @Override
-    public boolean matches(@NotNull CraftingContainer container, @NotNull Level level) {
+    public boolean matches(@NotNull CraftingInput container, @NotNull Level level) {
         return getCraftingResult(container).isPresent();
     }
 
     @Override
-    public @NotNull ItemStack assemble(@NotNull CraftingContainer container, @NotNull net.minecraft.core.RegistryAccess registryAccess) {
+    public @NotNull ItemStack assemble(@NotNull CraftingInput container, @NotNull net.minecraft.core.HolderLookup.Provider registryAccess) {
         return getCraftingResult(container).orElse(ItemStack.EMPTY);
     }
 
-    private java.util.Optional<ItemStack> getCraftingResult(CraftingContainer container) {
+    private java.util.Optional<ItemStack> getCraftingResult(CraftingInput container) {
         ItemStack boots = ItemStack.EMPTY;
         int honeycombCount = 0;
         boolean hasHoneycombBlock = false;
 
-        for (int i = 0; i < container.getContainerSize(); i++) {
+        for (int i = 0; i < container.size(); i++) {
             ItemStack stack = container.getItem(i);
             if (stack.isEmpty()) {
                 continue;
@@ -108,7 +110,7 @@ public class WaxedBootsRecipe extends CustomRecipe {
     }
 
     private static Ingredient createBootsIngredient() {
-        java.util.List<ItemStack> boots = ForgeRegistries.ITEMS.getValues().stream()
+        java.util.List<ItemStack> boots = BuiltInRegistries.ITEM.stream()
                 .map(ItemStack::new)
                 .filter(WaxedBoots::isBoots)
                 .toList();
@@ -116,7 +118,7 @@ public class WaxedBootsRecipe extends CustomRecipe {
     }
 
     @Override
-    public @NotNull ItemStack getResultItem(@NotNull net.minecraft.core.RegistryAccess registryAccess) {
+    public @NotNull ItemStack getResultItem(@NotNull net.minecraft.core.HolderLookup.Provider registryAccess) {
         return createResult(false);
     }
 
@@ -131,10 +133,10 @@ public class WaxedBootsRecipe extends CustomRecipe {
     }
 
     @Override
-    public @NotNull NonNullList<ItemStack> getRemainingItems(@NotNull CraftingContainer container) {
-        NonNullList<ItemStack> remainingItems = NonNullList.withSize(container.getContainerSize(), ItemStack.EMPTY);
+    public @NotNull NonNullList<ItemStack> getRemainingItems(@NotNull CraftingInput container) {
+        NonNullList<ItemStack> remainingItems = NonNullList.withSize(container.size(), ItemStack.EMPTY);
         for (int i = 0; i < remainingItems.size(); ++i) {
-            remainingItems.set(i, net.minecraftforge.common.ForgeHooks.getCraftingRemainingItem(container.getItem(i)));
+            remainingItems.set(i, container.getItem(i).getCraftingRemainingItem());
         }
         return remainingItems;
     }

@@ -1,0 +1,32 @@
+{
+  "type": "farmersdelight:cooking",
+  "container": {
+    "count": 1,
+    "id": "minecraft:bowl"
+  },
+  "experience": 1.0,
+  "ingredients": [
+    {
+      "tag": "c:drinks/milk_bottle"
+    },
+    {
+      "item": "foragersinsight:blewit_mushroom"
+    },
+    {
+      "item": "foragersinsight:blewit_mushroom"
+    },
+    {
+      "item": "foragersinsight:spruce_tips"
+    }
+  ],
+  "recipe_book_tab": "meals",
+  "result": {
+    "components": {
+      "minecraft:custom_data": {
+        "AuspiciousEffect": "minecraft:health_boost"
+      }
+    },
+    "count": 1,
+    "id": "foragersinsight:auspicious_stew"
+  }
+}

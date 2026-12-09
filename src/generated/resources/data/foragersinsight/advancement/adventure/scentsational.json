@@ -1,0 +1,30 @@
+{
+  "parent": "foragersinsight:adventure/wild_flowers",
+  "criteria": {
+    "scentsational": {
+      "trigger": "foragersinsight:scentsational"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.foragersinsight.adventure.scentsational.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "foragersinsight:diffuser"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.foragersinsight.adventure.scentsational.title"
+    },
+    "x": -1,
+    "y": 1
+  },
+  "requirements": [
+    [
+      "scentsational"
+    ]
+  ]
+}

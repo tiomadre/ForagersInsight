@@ -37,14 +37,13 @@ public class TapperItem extends Item {
     }
 
     @Override
-    public boolean canApplyAtEnchantingTable(@NotNull ItemStack stack, @NotNull Enchantment enchantment) {
-        return enchantment == Enchantments.FIRE_ASPECT;
+    public boolean isPrimaryItemFor(@NotNull ItemStack stack, net.minecraft.core.Holder<Enchantment> enchantment) {
+        return enchantment.is(Enchantments.FIRE_ASPECT);
     }
 
     @Override
-    public boolean isBookEnchantable(@NotNull ItemStack stack, @NotNull ItemStack book) {
-        var enchantments = EnchantmentHelper.getEnchantments(book);
-        return enchantments.size() == 1 && enchantments.containsKey(Enchantments.FIRE_ASPECT);
+    public boolean supportsEnchantment(ItemStack stack, net.minecraft.core.Holder<Enchantment> enchantment) {
+        return enchantment.is(Enchantments.FIRE_ASPECT);
     }
 
     @Override
@@ -79,7 +78,7 @@ public class TapperItem extends Item {
                     .setValue(TapperBlock.FACING, face)
                     .setValue(TapperBlock.HAS_TAPPER, true)
                     .setValue(TapperBlock.FILL, 0)
-                    .setValue(TapperBlock.ENCHANTED, stack.getEnchantmentLevel(Enchantments.FIRE_ASPECT) > 0);
+                    .setValue(TapperBlock.ENCHANTED, com.tiomadre.foragersinsight.core.registry.FIEnchantments.level(level.registryAccess(), Enchantments.FIRE_ASPECT, stack) > 0);
             level.setBlock(targetPos, tapperState, Block.UPDATE_ALL);
 
             level.getBlockEntity(targetPos, FIBlockEntityTypes.TAPPER.get())

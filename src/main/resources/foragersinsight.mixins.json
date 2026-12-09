@@ -1,8 +1,7 @@
 {
   "required": true,
   "package": "com.tiomadre.foragersinsight.core.mixin",
-  "compatibilityLevel": "JAVA_17",
-  "refmap": "foragersinsight.refmap.json",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "MushroomColonyOnHollowLogMixin",
     "MushroomOnHollowLogMixin",
@@ -10,7 +9,6 @@
     "RichSoilTreeMixin",
     "SingleSaplingMixin",
     "lilac.BoneMealLilacMixin",
-    "shears_fortune.FortuneApplyAnvilMixin",
     "shears_fortune.ShearsFortuneMixin"
   ],
   "injectors": {

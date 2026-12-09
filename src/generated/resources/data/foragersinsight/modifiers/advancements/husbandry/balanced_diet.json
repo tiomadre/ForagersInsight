@@ -7,9 +7,7 @@
           "foragersinsight:0": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:acorn_dough"
-                ]
+                "items": "foragersinsight:acorn_dough"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -17,9 +15,7 @@
           "foragersinsight:1": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:apple_slice"
-                ]
+                "items": "foragersinsight:apple_slice"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -27,9 +23,7 @@
           "foragersinsight:10": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:spruce_tips"
-                ]
+                "items": "foragersinsight:spruce_tips"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -37,9 +31,7 @@
           "foragersinsight:11": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:green_sauce"
-                ]
+                "items": "foragersinsight:green_sauce"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -47,9 +39,7 @@
           "foragersinsight:12": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:seed_butter"
-                ]
+                "items": "foragersinsight:seed_butter"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -57,9 +47,7 @@
           "foragersinsight:13": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:birch_syrup_bottle"
-                ]
+                "items": "foragersinsight:birch_syrup_bottle"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -67,9 +55,7 @@
           "foragersinsight:14": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:acorn_cookie"
-                ]
+                "items": "foragersinsight:acorn_cookie"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -77,9 +63,7 @@
           "foragersinsight:15": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:rose_cookie"
-                ]
+                "items": "foragersinsight:rose_cookie"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -87,9 +71,7 @@
           "foragersinsight:16": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:red_velvet_cupcake"
-                ]
+                "items": "foragersinsight:red_velvet_cupcake"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -97,9 +79,7 @@
           "foragersinsight:17": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:black_forest_muffin"
-                ]
+                "items": "foragersinsight:black_forest_muffin"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -107,9 +87,7 @@
           "foragersinsight:18": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:poppy_seed_bagel"
-                ]
+                "items": "foragersinsight:poppy_seed_bagel"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -117,9 +95,7 @@
           "foragersinsight:19": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:lilac_teacake"
-                ]
+                "items": "foragersinsight:lilac_teacake"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -127,9 +103,7 @@
           "foragersinsight:2": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:raw_rabbit_leg"
-                ]
+                "items": "foragersinsight:raw_rabbit_leg"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -137,9 +111,7 @@
           "foragersinsight:20": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:candied_calyces"
-                ]
+                "items": "foragersinsight:candied_calyces"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -147,9 +119,7 @@
           "foragersinsight:21": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:apple_dippers"
-                ]
+                "items": "foragersinsight:apple_dippers"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -157,9 +127,7 @@
           "foragersinsight:22": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:slice_of_rainbow_sandwich"
-                ]
+                "items": "foragersinsight:slice_of_rainbow_sandwich"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -167,9 +135,7 @@
           "foragersinsight:23": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:slice_of_acorn_carrot_cake"
-                ]
+                "items": "foragersinsight:slice_of_acorn_carrot_cake"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -177,9 +143,7 @@
           "foragersinsight:24": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:blewit_bites"
-                ]
+                "items": "foragersinsight:blewit_bites"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -187,9 +151,7 @@
           "foragersinsight:25": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:carrot_poppy_chowder"
-                ]
+                "items": "foragersinsight:carrot_poppy_chowder"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -197,9 +159,7 @@
           "foragersinsight:26": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:cod_and_pumpkin_stew"
-                ]
+                "items": "foragersinsight:cod_and_pumpkin_stew"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -207,9 +167,7 @@
           "foragersinsight:27": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:creamy_salmon_bagel"
-                ]
+                "items": "foragersinsight:creamy_salmon_bagel"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -217,9 +175,7 @@
           "foragersinsight:28": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:foragers_granola"
-                ]
+                "items": "foragersinsight:foragers_granola"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -227,9 +183,7 @@
           "foragersinsight:29": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:jammy_breakfast_sandwich"
-                ]
+                "items": "foragersinsight:jammy_breakfast_sandwich"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -237,9 +191,7 @@
           "foragersinsight:3": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:cooked_rabbit_leg"
-                ]
+                "items": "foragersinsight:cooked_rabbit_leg"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -247,9 +199,7 @@
           "foragersinsight:30": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:hearty_spruce_pilaf"
-                ]
+                "items": "foragersinsight:hearty_spruce_pilaf"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -257,9 +207,7 @@
           "foragersinsight:31": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:steamy_kelp_rice"
-                ]
+                "items": "foragersinsight:steamy_kelp_rice"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -267,9 +215,7 @@
           "foragersinsight:32": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:rose_hip_soup"
-                ]
+                "items": "foragersinsight:rose_hip_soup"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -277,9 +223,7 @@
           "foragersinsight:33": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:acorn_noodles"
-                ]
+                "items": "foragersinsight:acorn_noodles"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -287,9 +231,7 @@
           "foragersinsight:34": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:glazed_porkchop_and_acorn_grits"
-                ]
+                "items": "foragersinsight:glazed_porkchop_and_acorn_grits"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -297,9 +239,7 @@
           "foragersinsight:35": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:rose_roasted_roots"
-                ]
+                "items": "foragersinsight:rose_roasted_roots"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -307,9 +247,7 @@
           "foragersinsight:36": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:seaside_sizzler"
-                ]
+                "items": "foragersinsight:seaside_sizzler"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -317,9 +255,7 @@
           "foragersinsight:37": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:syrup_toast_stacks"
-                ]
+                "items": "foragersinsight:syrup_toast_stacks"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -327,9 +263,7 @@
           "foragersinsight:38": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:woodland_pasta"
-                ]
+                "items": "foragersinsight:woodland_pasta"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -337,9 +271,7 @@
           "foragersinsight:39": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:tart_wheat_pilaf"
-                ]
+                "items": "foragersinsight:tart_wheat_pilaf"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -347,9 +279,7 @@
           "foragersinsight:4": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:black_acorn"
-                ]
+                "items": "foragersinsight:black_acorn"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -357,9 +287,7 @@
           "foragersinsight:40": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:savory_pasta_roll"
-                ]
+                "items": "foragersinsight:savory_pasta_roll"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -367,9 +295,7 @@
           "foragersinsight:41": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:kelp_and_beet_salad"
-                ]
+                "items": "foragersinsight:kelp_and_beet_salad"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -377,9 +303,7 @@
           "foragersinsight:42": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:meadow_medley"
-                ]
+                "items": "foragersinsight:meadow_medley"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -387,9 +311,7 @@
           "foragersinsight:43": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:lilac_salad"
-                ]
+                "items": "foragersinsight:lilac_salad"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -397,9 +319,7 @@
           "foragersinsight:44": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:kelp_wrap"
-                ]
+                "items": "foragersinsight:kelp_wrap"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -407,9 +327,7 @@
           "foragersinsight:45": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:dandelion_fries"
-                ]
+                "items": "foragersinsight:dandelion_fries"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -417,9 +335,7 @@
           "foragersinsight:46": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:seed_butter_jamwich"
-                ]
+                "items": "foragersinsight:seed_butter_jamwich"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -427,9 +343,7 @@
           "foragersinsight:47": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:sweet_roasted_rabbit_leg"
-                ]
+                "items": "foragersinsight:sweet_roasted_rabbit_leg"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -437,9 +351,7 @@
           "foragersinsight:48": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:auspicious_stew"
-                ]
+                "items": "foragersinsight:auspicious_stew"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -447,9 +359,7 @@
           "foragersinsight:49": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:seed_milk_bottle"
-                ]
+                "items": "foragersinsight:seed_milk_bottle"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -457,9 +367,7 @@
           "foragersinsight:5": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:dandelion_root"
-                ]
+                "items": "foragersinsight:dandelion_root"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -467,9 +375,7 @@
           "foragersinsight:50": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:seed_milk_bucket"
-                ]
+                "items": "foragersinsight:seed_milk_bucket"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -477,9 +383,7 @@
           "foragersinsight:51": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:rose_cordial"
-                ]
+                "items": "foragersinsight:rose_cordial"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -487,9 +391,7 @@
           "foragersinsight:52": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:glowing_carrot_juice"
-                ]
+                "items": "foragersinsight:glowing_carrot_juice"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -497,9 +399,7 @@
           "foragersinsight:53": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:dandelion_root_tea"
-                ]
+                "items": "foragersinsight:dandelion_root_tea"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -507,9 +407,7 @@
           "foragersinsight:54": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:forest_elixir"
-                ]
+                "items": "foragersinsight:forest_elixir"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -517,9 +415,7 @@
           "foragersinsight:55": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:roselle_juice"
-                ]
+                "items": "foragersinsight:roselle_juice"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -527,9 +423,7 @@
           "foragersinsight:56": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:blewit_mushroom"
-                ]
+                "items": "foragersinsight:blewit_mushroom"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -537,9 +431,7 @@
           "foragersinsight:6": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:lilac_bloom"
-                ]
+                "items": "foragersinsight:lilac_bloom"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -547,9 +439,7 @@
           "foragersinsight:7": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:poppy_seeds"
-                ]
+                "items": "foragersinsight:poppy_seeds"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -557,9 +447,7 @@
           "foragersinsight:8": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:roselle_calyx"
-                ]
+                "items": "foragersinsight:roselle_calyx"
               }
             },
             "trigger": "minecraft:consume_item"
@@ -567,14 +455,14 @@
           "foragersinsight:9": {
             "conditions": {
               "item": {
-                "items": [
-                  "foragersinsight:rose_hip"
-                ]
+                "items": "foragersinsight:rose_hip"
               }
             },
             "trigger": "minecraft:consume_item"
           }
-        }
+        },
+        "indexed_requirements": [],
+        "should_replace_requirements": false
       }
     }
   ],

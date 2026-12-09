@@ -6,7 +6,7 @@ import com.tiomadre.foragersinsight.core.registry.FIBlocks;
 import com.tiomadre.foragersinsight.core.registry.FIMenuTypes;
 import com.tiomadre.foragersinsight.core.registry.FIMobEffects;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -54,7 +54,7 @@ public class DiffuserMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     private final ContainerData dataAccess;
 
-    public DiffuserMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buffer) {
+    public DiffuserMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buffer) {
         this(containerId, playerInventory, resolveBlockEntity(playerInventory, buffer));
     }
 
@@ -75,7 +75,7 @@ public class DiffuserMenu extends AbstractContainerMenu {
         this.addDataSlots(this.dataAccess);
     }
 
-    private static DiffuserBlockEntity resolveBlockEntity(Inventory playerInventory, FriendlyByteBuf buffer) {
+    private static DiffuserBlockEntity resolveBlockEntity(Inventory playerInventory, RegistryFriendlyByteBuf buffer) {
         Objects.requireNonNull(playerInventory, "playerInventory");
         Objects.requireNonNull(buffer, "buffer");
 
@@ -224,7 +224,7 @@ public class DiffuserMenu extends AbstractContainerMenu {
                         if (player instanceof ServerPlayer serverPlayer) {
                             FIAdvancementCriteria.SCENTSATIONAL.trigger(serverPlayer);
                             diffuser.getActiveScent()
-                                    .filter(scent -> scent.usesEffect(FIMobEffects.ODOROUS.get()))
+                                    .filter(scent -> scent.usesEffect(FIMobEffects.ODOROUS))
                                     .ifPresent(scent -> FIAdvancementCriteria.STINKY_SITUATION.trigger(serverPlayer));
                         }
                     } }

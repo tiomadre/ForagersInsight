@@ -1,5 +1,9 @@
 package com.tiomadre.foragersinsight.data.server;
 
+import net.minecraft.core.registries.Registries;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
@@ -15,8 +19,7 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.data.event.GatherDataEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -29,7 +32,7 @@ public class FIAdvancementData extends AdvancementModifierProvider {
     public FIAdvancementData(GatherDataEvent event) {
         super(ForagersInsight.MOD_ID, event.getGenerator().getPackOutput(), event.getLookupProvider());
         this.pathProvider = event.getGenerator().getPackOutput()
-                .createPathProvider(PackOutput.Target.DATA_PACK, "advancements");
+                .createPathProvider(PackOutput.Target.DATA_PACK, "advancement");
     }
 
     @Override
@@ -46,11 +49,11 @@ public class FIAdvancementData extends AdvancementModifierProvider {
     private void balancedDiet() {
         CriteriaModifier.Builder builder = CriteriaModifier.builder(this.modId);
         AtomicInteger counter = new AtomicInteger(0);
-        ForgeRegistries.ITEMS.getValues().stream()
-                .filter(item -> ForgeRegistries.ITEMS.getKey(item).getNamespace().equals(ForagersInsight.MOD_ID))
-                .filter(Item::isEdible)
+        BuiltInRegistries.ITEM.stream()
+                .filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(ForagersInsight.MOD_ID))
+                .filter(item -> item.components().has(net.minecraft.core.component.DataComponents.FOOD))
                 .forEach(item -> builder.addCriterion("%d".formatted(counter.getAndIncrement()),
-                        ConsumeItemTrigger.TriggerInstance.usedItem(ItemPredicate.Builder.item().of(item).build())));
+                        ConsumeItemTrigger.TriggerInstance.usedItem(item)));
 
         this.entry("husbandry/balanced_diet").selects("husbandry/balanced_diet").addModifier(builder.build());
     }
@@ -261,7 +264,7 @@ public class FIAdvancementData extends AdvancementModifierProvider {
         JsonObject advancement = new JsonObject();
         JsonObject display = new JsonObject();
         JsonObject displayIcon = new JsonObject();
-        displayIcon.addProperty("item", node.icon().toString());
+        displayIcon.addProperty("id", node.icon().toString());
         display.add("icon", displayIcon);
         display.add("title", translation(titleKey));
         display.add("description", translation(descriptionKey));
@@ -294,7 +297,7 @@ public class FIAdvancementData extends AdvancementModifierProvider {
 
     private static JsonObject inventoryChangedWithTag(String tag) {
         JsonObject item = new JsonObject();
-        item.addProperty("tag", tag);
+        item.addProperty("items", "#" + tag);
         return inventoryChanged(item);
     }
 

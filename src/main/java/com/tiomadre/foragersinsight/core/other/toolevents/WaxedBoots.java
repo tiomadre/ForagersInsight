@@ -3,6 +3,8 @@ package com.tiomadre.foragersinsight.core.other.toolevents;
 import com.tiomadre.foragersinsight.core.registry.FIMobEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -27,13 +29,13 @@ public class WaxedBoots {
     }
 
     public static void wax(ItemStack stack) {
-        stack.getOrCreateTag().putInt(WAXED_DURATION_TAG, HONEYCOMB_COUNT * WAXED_DURATION);
-        stack.getOrCreateTag().putInt(WAXED_LEVEL_TAG, STICKY_RESISTANCE_LEVEL);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(WAXED_DURATION_TAG, HONEYCOMB_COUNT * WAXED_DURATION));
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(WAXED_LEVEL_TAG, STICKY_RESISTANCE_LEVEL));
     }
 
     public static void waxWithHoneycombBlock(ItemStack stack) {
-        stack.getOrCreateTag().putInt(WAXED_DURATION_TAG, BLOCK_WAXED_DURATION);
-        stack.getOrCreateTag().putInt(WAXED_LEVEL_TAG, STICKY_RESISTANCE_II_LEVEL);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(WAXED_DURATION_TAG, BLOCK_WAXED_DURATION));
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(WAXED_LEVEL_TAG, STICKY_RESISTANCE_II_LEVEL));
     }
 
     public static boolean isWaxed(ItemStack stack) {
@@ -41,12 +43,12 @@ public class WaxedBoots {
     }
 
     public static int getWaxedDuration(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         return stack.isEmpty() || tag == null ? 0 : tag.getInt(WAXED_DURATION_TAG);
     }
 
     public static int getWaxedLevel(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (stack.isEmpty() || tag == null || tag.getInt(WAXED_DURATION_TAG) <= 0) return 0;
 
         return Math.max(STICKY_RESISTANCE_LEVEL, tag.getInt(WAXED_LEVEL_TAG));
@@ -66,7 +68,7 @@ public class WaxedBoots {
         if (!isWaxed(boots)) return;
 
         int amplifier = getWaxedLevel(boots) - 1;
-        entity.addEffect(new MobEffectInstance(FIMobEffects.STICKY_RESISTANCE.get(), STICKY_RESISTANCE_REFRESH_DURATION, amplifier, false, false, true));
+        entity.addEffect(new MobEffectInstance(FIMobEffects.STICKY_RESISTANCE, STICKY_RESISTANCE_REFRESH_DURATION, amplifier, false, false, true));
 
         if (entity.level().getGameTime() % WALKING_DRAIN == 0 && entity.getDeltaMovement().horizontalDistanceSqr() > 1.0E-5D) {
             shrinkWaxedDuration(boots, WALKING_DRAIN);
@@ -83,10 +85,10 @@ public class WaxedBoots {
     private static void shrinkWaxedDuration(ItemStack stack, int amount) {
         int duration = Math.max(0, getWaxedDuration(stack) - amount);
         if (duration == 0) {
-            stack.getOrCreateTag().remove(WAXED_DURATION_TAG);
-            stack.getOrCreateTag().remove(WAXED_LEVEL_TAG);
+            CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(WAXED_DURATION_TAG));
+            CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(WAXED_LEVEL_TAG));
             return;
         }
-        stack.getOrCreateTag().putInt(WAXED_DURATION_TAG, duration);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(WAXED_DURATION_TAG, duration));
     }
 }

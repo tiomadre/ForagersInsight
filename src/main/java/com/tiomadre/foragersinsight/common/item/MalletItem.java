@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.common.item;
 
+import net.minecraft.world.entity.LivingEntity;
+
 import com.tiomadre.foragersinsight.common.utility.TextUtils;
 import com.tiomadre.foragersinsight.core.registry.FIAdvancementCriteria;
 import com.tiomadre.foragersinsight.core.registry.FIBlocks;
@@ -93,7 +95,7 @@ public class MalletItem extends PickaxeItem {
     }
 
     public MalletItem(Tier tier, int attackDamageModifier, float attackSpeedModifier, Properties properties) {
-        super(tier, attackDamageModifier, attackSpeedModifier, properties);
+        super(tier, properties.attributes(createAttributes(tier, attackDamageModifier, attackSpeedModifier)));
     }
 
     @Override
@@ -106,7 +108,7 @@ public class MalletItem extends PickaxeItem {
         Block block = state.getBlock();
         Player player = context.getPlayer();
         ItemStack stack = context.getItemInHand();
-        int mendingLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MENDING, stack);
+        int mendingLevel = com.tiomadre.foragersinsight.core.registry.FIEnchantments.level(level.registryAccess(), Enchantments.MENDING, stack);
 
         // Mending (Repair Interactions)
         if (block == Blocks.ANVIL || block == Blocks.CHIPPED_ANVIL || block == Blocks.DAMAGED_ANVIL) {
@@ -116,7 +118,7 @@ public class MalletItem extends PickaxeItem {
                             TextUtils.getTranslation("tool_interaction.mallet.anvil_no_repairs"), true);
                     return InteractionResult.FAIL;
                 }
-                stack.hurtAndBreak(20, player, p -> p.broadcastBreakEvent(context.getHand()));
+                stack.hurtAndBreak(20, player, LivingEntity.getSlotForHand(context.getHand()));
                 BlockState repairedState = (block == Blocks.CHIPPED_ANVIL)
                         ? Blocks.ANVIL.defaultBlockState()
                         : Blocks.CHIPPED_ANVIL.defaultBlockState();
@@ -135,7 +137,7 @@ public class MalletItem extends PickaxeItem {
         if (player != null && mendingLevel > 0) {
             Block repairedBlock = CRACKED_TO_NORMAL_BLOCKS.get(block);
             if (repairedBlock != null) {
-                stack.hurtAndBreak(2, player, p -> p.broadcastBreakEvent(context.getHand()));
+                stack.hurtAndBreak(2, player, LivingEntity.getSlotForHand(context.getHand()));
                 level.setBlock(pos, repairedBlock.defaultBlockState(), 3);
                 level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
                 return InteractionResult.SUCCESS;
@@ -150,7 +152,7 @@ public class MalletItem extends PickaxeItem {
             }
             if (player == null) return InteractionResult.PASS;
 
-            stack.hurtAndBreak(2, player, p -> p.broadcastBreakEvent(context.getHand()));
+            stack.hurtAndBreak(2, player, LivingEntity.getSlotForHand(context.getHand()));
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
             dropItemInFront(level, player, new ItemStack(Items.SUGAR, 2));
             level.playSound(null, pos, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
@@ -172,7 +174,7 @@ public class MalletItem extends PickaxeItem {
         if (transformedBlock != null) {
             if (player == null) return InteractionResult.PASS;
 
-            stack.hurtAndBreak(2, player, p -> p.broadcastBreakEvent(context.getHand()));
+            stack.hurtAndBreak(2, player, LivingEntity.getSlotForHand(context.getHand()));
 
             float hardness = state.getDestroySpeed(level, pos);
             int baseTicks = (int) (hardness * 1.5f * 20f);
@@ -194,7 +196,7 @@ public class MalletItem extends PickaxeItem {
         if (crushResult != null) {
             if (player == null) return InteractionResult.PASS;
 
-            stack.hurtAndBreak(2, player, p -> p.broadcastBreakEvent(context.getHand()));
+            stack.hurtAndBreak(2, player, LivingEntity.getSlotForHand(context.getHand()));
 
             if (block == Blocks.PUMPKIN || block == Blocks.MELON || block == Blocks.CARVED_PUMPKIN || block == Blocks.COCOA) {
                 level.playSound(null, pos, SoundEvents.SLIME_SQUISH, SoundSource.BLOCKS, 1.0f, 1.0f);
@@ -213,7 +215,7 @@ public class MalletItem extends PickaxeItem {
             int baseAmount = crushResult.baseAmount();
 
             // Fortune (increase crush drops)
-            int fortuneLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, stack);
+            int fortuneLevel = com.tiomadre.foragersinsight.core.registry.FIEnchantments.level(level.registryAccess(), Enchantments.FORTUNE, stack);
             int extraAmount = calculateFortuneBonus(fortuneLevel, level.getRandom());
             int totalAmount = baseAmount + extraAmount;
 

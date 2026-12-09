@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.common.block;
 
+import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -20,6 +22,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class ShallowFallingBlock extends FallingBlock implements SimpleWaterloggedBlock {
+    public static final MapCodec<ShallowFallingBlock> CODEC = simpleCodec(ShallowFallingBlock::new);
+
+    @Override
+    protected MapCodec<? extends ShallowFallingBlock> codec() {
+        return CODEC;
+    }
+
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final VoxelShape SHAPE = box(0.0D, 0.0D, 0.0D, 16.0D, 8.0D, 16.0D);
 

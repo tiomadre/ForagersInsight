@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.core.other.toolevents;
 
+import net.neoforged.fml.common.EventBusSubscriber;
+
 import com.tiomadre.foragersinsight.common.item.HandbasketItem;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import com.tiomadre.foragersinsight.data.server.tags.FITags;
@@ -9,18 +11,17 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
-@Mod.EventBusSubscriber(modid = ForagersInsight.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = ForagersInsight.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
 public class HandbasketItemPickup {
     @SubscribeEvent
-    public static void onItemPickup(EntityItemPickupEvent ev) {
-        Player player = ev.getEntity();
+    public static void onItemPickup(ItemEntityPickupEvent.Pre ev) {
+        Player player = ev.getPlayer();
         if (!(player instanceof ServerPlayer server)) return;
 
         IItemHandler selectedHandler = null;
@@ -29,8 +30,7 @@ public class HandbasketItemPickup {
         for (ItemStack stack : server.getInventory().items) {
             if (!(stack.getItem() instanceof HandbasketItem)) continue;
 
-            IItemHandler handler = stack.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
-            if (handler == null) continue;
+            IItemHandler handler = HandbasketItem.inventory(stack);
 
             int usedSlots = countUsedSlots(handler);
             if (usedSlots >= handler.getSlots()) continue;
@@ -42,14 +42,14 @@ public class HandbasketItemPickup {
         }
 
         if (selectedHandler == null) return;
-        ItemEntity entity = ev.getItem();
+        ItemEntity entity = ev.getItemEntity();
         ItemStack stack = entity.getItem();
         if (!stack.is(FITags.ItemTag.HANDBASKET_ALLOWED)) return;
 
         ItemStack remainder = ItemHandlerHelper.insertItem(selectedHandler, stack.copy(), false);
         if (remainder.getCount() == stack.getCount()) return;
 
-        ev.setCanceled(true);
+        ev.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
         playRustleSound(player);
         if (remainder.isEmpty()) {
             entity.discard();

@@ -1,6 +1,5 @@
 package com.tiomadre.foragersinsight.common.item;
 
-import com.google.common.collect.ImmutableMultimap;
 import com.tiomadre.foragersinsight.core.registry.FIItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -14,23 +13,20 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import net.minecraft.world.item.DyeableLeatherItem;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import com.google.common.collect.Multimap;
-import java.util.UUID;
 import java.util.List;
 
 
-public class AmadouCapItem extends Item implements DyeableLeatherItem, Equipable {
-    private static final UUID ARMOR_MODIFIER_UUID = UUID.fromString("5f5b1524-4079-4e20-a4c9-c7d1842f3f2a");
-    private static final Multimap<Attribute, AttributeModifier> HEAD_ATTRIBUTE_MODIFIERS =
-            ImmutableMultimap.of(Attributes.ARMOR, new AttributeModifier(ARMOR_MODIFIER_UUID, "Armor modifier",
-                    1.0D, AttributeModifier.Operation.ADDITION));
-
+public class AmadouCapItem extends Item implements Equipable {
+    private static final net.minecraft.world.item.component.ItemAttributeModifiers HEAD_MODIFIERS =
+            net.minecraft.world.item.component.ItemAttributeModifiers.builder()
+                    .add(Attributes.ARMOR, new AttributeModifier(
+                            com.tiomadre.foragersinsight.core.ForagersInsight.rl("amadou_cap_armor"),
+                            1.0D, AttributeModifier.Operation.ADD_VALUE),
+                            net.minecraft.world.entity.EquipmentSlotGroup.HEAD)
+                    .build();
     public AmadouCapItem(Properties properties) {
-        super(properties);
+        super(properties.attributes(HEAD_MODIFIERS));
     }
 
     @Override
@@ -47,11 +43,6 @@ public class AmadouCapItem extends Item implements DyeableLeatherItem, Equipable
     public boolean isValidRepairItem(@NotNull ItemStack itemToRepair, @NotNull ItemStack repairItem) {
         return repairItem.is(FIItems.AMADOU.get());
     }
-    @Override
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
-        return slot == EquipmentSlot.HEAD ? HEAD_ATTRIBUTE_MODIFIERS : super.getDefaultAttributeModifiers(slot);
-    }
-
     public static int applyLuckOfTheTrees(Player player, int enchantmentLevel) {
         if (player.getItemBySlot(EquipmentSlot.HEAD).is(FIItems.AMADOU_CAP.get())) {
             return Math.max(enchantmentLevel, 1);
@@ -59,9 +50,9 @@ public class AmadouCapItem extends Item implements DyeableLeatherItem, Equipable
         return enchantmentLevel;
     }
 
-    @Override
-    public int getColor(ItemStack stack) {
-        return this.hasCustomColor(stack) ? lesscolor(DyeableLeatherItem.super.getColor(stack)) : 0xFFFFFF;
+    public static int getColor(ItemStack stack) {
+        int color = net.minecraft.world.item.component.DyedItemColor.getOrDefault(stack, 0xFFFFFF);
+        return lesscolor(color);
     }
 
     private static int lesscolor(int color) {
@@ -83,38 +74,12 @@ public class AmadouCapItem extends Item implements DyeableLeatherItem, Equipable
 
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip,
+    public void appendHoverText(@NotNull ItemStack stack, TooltipContext context, @NotNull List<Component> tooltip,
                                 @NotNull TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("enchantment.foragersinsight.luck_of_the_trees")
                 .withStyle(ChatFormatting.BLUE));
 
     }
 
-    private static Component getClosestDyeColorName(int color) {
-        DyeColor closestColor = DyeColor.WHITE;
-        int closestDistance = Integer.MAX_VALUE;
-        int red = color >> 16 & 255;
-        int green = color >> 8 & 255;
-        int blue = color & 255;
-
-        for (DyeColor dyeColor : DyeColor.values()) {
-            float[] textureColors = dyeColor.getTextureDiffuseColors();
-            int dyeRed = (int) (textureColors[0] * 255.0F);
-            int dyeGreen = (int) (textureColors[1] * 255.0F);
-            int dyeBlue = (int) (textureColors[2] * 255.0F);
-            int redDifference = red - dyeRed;
-            int greenDifference = green - dyeGreen;
-            int blueDifference = blue - dyeBlue;
-            int distance = redDifference * redDifference + greenDifference * greenDifference
-                    + blueDifference * blueDifference;
-
-            if (distance < closestDistance) {
-                closestDistance = distance;
-                closestColor = dyeColor;
-            }
-        }
-
-        return Component.translatable("color.minecraft." + closestColor.getName());
-    }
 }

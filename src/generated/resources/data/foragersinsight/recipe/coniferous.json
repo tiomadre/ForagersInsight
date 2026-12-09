@@ -1,0 +1,23 @@
+{
+  "type": "foragersinsight:diffusing",
+  "description": "foragersinsight.diffuser.coniferous.description",
+  "effect": {
+    "duration": 500,
+    "id": "minecraft:resistance"
+  },
+  "icon": "foragersinsight:textures/scents/coniferous.png",
+  "ingredients": [
+    {
+      "item": "foragersinsight:spruce_tips"
+    },
+    {
+      "item": "foragersinsight:spruce_tips"
+    },
+    {
+      "item": "foragersinsight:spruce_tips"
+    }
+  ],
+  "name": "foragersinsight.diffuser.coniferous",
+  "particle": "foragersinsight:coniferous_scent",
+  "radius": 8.0
+}

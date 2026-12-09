@@ -1,5 +1,9 @@
 package com.tiomadre.foragersinsight.data.server.tags;
 
+import net.minecraft.core.registries.Registries;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import com.tiomadre.foragersinsight.core.registry.FIBlocks;
 import com.tiomadre.foragersinsight.core.registry.FIItems;
@@ -10,28 +14,34 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.data.event.GatherDataEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
 import org.jetbrains.annotations.NotNull;
 import vectorwing.farmersdelight.common.registry.ModItems;
 import static com.tiomadre.foragersinsight.data.server.tags.FITags.ItemTag.*;
 
 public class FIItemTags extends ItemTagsProvider {
     public FIItemTags(GatherDataEvent e, FIBlockTags blockTags) {
-        super(e.getGenerator().getPackOutput(), e.getLookupProvider(), blockTags.contentsGetter());
+        super(e.getGenerator().getPackOutput(), e.getLookupProvider(), blockTags.contentsGetter(), ForagersInsight.MOD_ID, e.getExistingFileHelper());
     }
     @Override
     protected void addTags(HolderLookup.@NotNull Provider provider) {
+        this.tag(ItemTags.DYEABLE).add(FIItems.AMADOU_CAP.get());
+
+        this.tag(com.tiomadre.foragersinsight.core.registry.FIEnchantments.FARMHAND_ITEMS)
+                .add(Items.SHEARS, FIItems.FLINT_SHEARS.get())
+                .addTag(ItemTags.HOES)
+                .addOptionalTag(ResourceLocation.fromNamespaceAndPath("c", "tools/knife"));
+
         //Other
         this.tag(FITags.ItemTag.DOUGH).add(ModItems.WHEAT_DOUGH.get(), FIItems.ACORN_DOUGH.get());
         this.tag(FITags.ItemTag.ICE).add(Items.ICE, FIItems.CRUSHED_ICE.get())
-        .addOptional(new ResourceLocation("neapolitan", "ice_cubes"));
+        .addOptional(ResourceLocation.fromNamespaceAndPath("neapolitan", "ice_cubes"));
         this.tag(NUTS).add(FIItems.BLACK_ACORN.get());
         this.tag(NUTS_ACORN).add(FIItems.BLACK_ACORN.get());
         this.tag(SEEDS).add(FIItems.POPPY_SEEDS.get());
         this.tag(MILK).add(FIItems.SEED_MILK_BUCKET.get(), FIItems.SEED_MILK_BOTTLE.get());
-        this.tag(MILK_BUCKET).add(FIItems.SEED_MILK_BUCKET.get());
-        this.tag(MILK_BOTTLE).add(FIItems.SEED_MILK_BOTTLE.get());
+        this.tag(MILK_BUCKET).add(FIItems.SEED_MILK_BUCKET.get(), Items.MILK_BUCKET);
+        this.tag(MILK_BOTTLE).add(FIItems.SEED_MILK_BOTTLE.get(), ModItems.MILK_BOTTLE.get());
         this.tag(ItemTags.SMALL_FLOWERS).add(FIBlocks.STOUT_BEACH_ROSE_BUSH.get().asItem(), FIBlocks.GHOST_PIPE.get().asItem());
         this.tag(ItemTags.TALL_FLOWERS).add(FIBlocks.ROSELLE_BUSH.get().asItem(), FIBlocks.TALL_BEACH_ROSE_BUSH.get().asItem());
         this.tag(ItemTags.FLOWERS).add(FIBlocks.ROSELLE_BUSH.get().asItem(), FIBlocks.STOUT_BEACH_ROSE_BUSH.get().asItem(), FIBlocks.TALL_BEACH_ROSE_BUSH.get().asItem(), FIBlocks.GHOST_PIPE.get().asItem());
@@ -40,8 +50,8 @@ public class FIItemTags extends ItemTagsProvider {
         this.tag(WILD_FLOWER_DROPS).add(FIItems.ROSE_HIP.get(), FIItems.LILAC_BLOOM.get(), FIItems.POPPY_SEEDS.get(), FIItems.DANDELION_ROOT.get(), FIItems.ROSELLE_CALYX.get());
 
         var foragersInsightItems = this.tag(FORAGERS_INSIGHT_ITEMS);
-        ForgeRegistries.ITEMS.getValues().stream()
-                .filter(item -> ForagersInsight.MOD_ID.equals(ForgeRegistries.ITEMS.getKey(item).getNamespace()))
+        BuiltInRegistries.ITEM.stream()
+                .filter(item -> ForagersInsight.MOD_ID.equals(BuiltInRegistries.ITEM.getKey(item).getNamespace()))
                 .forEach(foragersInsightItems::add);
 
         //Crops
@@ -57,26 +67,25 @@ public class FIItemTags extends ItemTagsProvider {
         this.tag(CROPS).addTags(APPLE,POPPY_SEEDS,ACORN,WHEAT,COCOA,ROOTS,MUSHROOM,LILAC).add(FIItems.TINDER_CONK.get());
         //Food
         this.tag(BLEWIT_STUFFING).addTags(SEEDS,NUTS,VEGETABLES,RAW_MEATS,RAW_FISHES);
-        this.tag(ItemTags.create(new ResourceLocation("forge", "raw_meat"))).add(FIItems.RAW_RABBIT_LEG.get());
 
         // Handbasket support tags
         this.tag(RAW_MEATS).add(Items.RABBIT, Items.CHICKEN, Items.PORKCHOP, Items.BEEF, Items.MUTTON, FIItems.RAW_RABBIT_LEG.get())
-                .addOptional(new ResourceLocation("farmersdelight", "chicken_cuts"))
-                .addOptional(new ResourceLocation("farmersdelight", "minced_beef"))
-                .addOptional(new ResourceLocation("farmersdelight", "bacon"))
-                .addOptional(new ResourceLocation("farmersdelight", "mutton_chops"));
+                .addOptional(ResourceLocation.fromNamespaceAndPath("farmersdelight", "chicken_cuts"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("farmersdelight", "minced_beef"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("farmersdelight", "bacon"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("farmersdelight", "mutton_chops"));
         this.tag(COOKED_MEATS).add(Items.COOKED_RABBIT, Items.COOKED_CHICKEN, Items.COOKED_PORKCHOP, Items.COOKED_BEEF,
                         Items.COOKED_MUTTON, FIItems.COOKED_RABBIT_LEG.get())
-                .addOptional(new ResourceLocation("farmersdelight", "cooked_bacon"))
-                .addOptional(new ResourceLocation("farmersdelight", "cooked_mutton_chops"))
-                .addOptional(new ResourceLocation("farmersdelight", "ham"))
-                .addOptional(new ResourceLocation("farmersdelight", "beef_patty"));
+                .addOptional(ResourceLocation.fromNamespaceAndPath("farmersdelight", "cooked_bacon"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("farmersdelight", "cooked_mutton_chops"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("farmersdelight", "ham"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("farmersdelight", "beef_patty"));
         this.tag(RAW_FISHES).add(Items.COD, Items.SALMON)
-                .addOptional(new ResourceLocation("farmersdelight", "cod_slice"))
-                .addOptional(new ResourceLocation("farmersdelight", "salmon_slice"));
+                .addOptional(ResourceLocation.fromNamespaceAndPath("farmersdelight", "cod_slice"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("farmersdelight", "salmon_slice"));
         this.tag(COOKED_FISHES).add(Items.COOKED_COD, Items.COOKED_SALMON)
-                .addOptional(new ResourceLocation("farmersdelight", "cooked_cod_slice"))
-                .addOptional(new ResourceLocation("farmersdelight", "cooked_salmon_slice"));
+                .addOptional(ResourceLocation.fromNamespaceAndPath("farmersdelight", "cooked_cod_slice"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("farmersdelight", "cooked_salmon_slice"));
         this.tag(FRUITS).add(FIItems.ROSE_HIP.get(), FIItems.ROSELLE_CALYX.get(), FIItems.APPLE_SLICE.get())
                 .addTag(APPLE);
         this.tag(VEGETABLES).add(FIItems.SPRUCE_TIPS.get())
@@ -97,11 +106,10 @@ public class FIItemTags extends ItemTagsProvider {
 
      //Handbasket
         IntrinsicHolderTagsProvider.IntrinsicTagAppender<Item> handbasketAllowedTag = this.tag(HANDBASKET_ALLOWED);
-        addOptionalTags(handbasketAllowedTag, "forge",
-                "raw_meats", "cooked_meats", "raw_fishes", "cooked_fishes", "eggs", "leather",
-                "feathers", "nuts", "seeds", "crops", "fruits", "vegetables", "crops/mushroom",
-                "flour", "straw", "tree_bark", "ice", "sugar", "milk/milk", "milk/milk_bottle", "honey_bottle"
-        );
+        handbasketAllowedTag.addTags(RAW_MEATS, COOKED_MEATS, RAW_FISHES, COOKED_FISHES, EGGS,
+                LEATHER, NUTS, SEEDS, CROPS, FRUITS, VEGETABLES, MUSHROOM, FLOUR, STRAW, TREE_BARK,
+                ICE, MILK_BUCKET, MILK_BOTTLE);
+        addOptionalTags(handbasketAllowedTag, "c", "feathers", "sugar", "drinks/honey");
         addOptionalTags(handbasketAllowedTag, "minecraft", "flowers", "saplings");
         handbasketAllowedTag.addTag(HANDBASKET_OTHER);
 
@@ -134,7 +142,7 @@ public class FIItemTags extends ItemTagsProvider {
     }
     private void addOptionalTags(IntrinsicHolderTagsProvider.IntrinsicTagAppender<Item> tagAppender, String namespace, String... paths) {
         for (String path : paths) {
-            tagAppender.addOptionalTag(new ResourceLocation(namespace, path));
+            tagAppender.addOptionalTag(ResourceLocation.fromNamespaceAndPath(namespace, path));
         }
     }
 

@@ -1,65 +1,71 @@
 package com.tiomadre.foragersinsight.data.server.recipes;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
+import net.minecraft.core.registries.Registries;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.tiomadre.foragersinsight.common.block.entity.DiffuserBlockEntity;
-import net.minecraft.network.FriendlyByteBuf;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 public final class FIDiffusingRecipeSerializer implements RecipeSerializer<FIDiffusingRecipes> {
+    private static final ResourceLocation UNBOUND_ID =
+            ResourceLocation.fromNamespaceAndPath("foragersinsight", "unbound_diffusing_recipe");
+    private static final Codec<FIDiffusingRecipes.IngredientCount> INPUT_CODEC = Ingredient.CODEC_NONEMPTY.xmap(
+            ingredient -> FIDiffusingRecipes.IngredientCount.of(ingredient, 1),
+            FIDiffusingRecipes.IngredientCount::ingredient);
+    private static final MapCodec<FIDiffusingRecipes> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            INPUT_CODEC.listOf(1, DiffuserBlockEntity.INPUT_SLOT_COUNT).fieldOf("ingredients").forGetter(FIDiffusingRecipes::ingredients),
+            ResourceLocation.CODEC.fieldOf("icon").forGetter(FIDiffusingRecipes::icon),
+            ResourceLocation.CODEC.optionalFieldOf("particle").forGetter(recipe -> Optional.ofNullable(recipe.particle())),
+            Codec.STRING.fieldOf("name").forGetter(FIDiffusingRecipes::translationKey),
+            Codec.STRING.fieldOf("description").forGetter(FIDiffusingRecipes::descriptionKey),
+            Codec.doubleRange(Double.MIN_VALUE, 64).fieldOf("radius").forGetter(FIDiffusingRecipes::radius),
+            EffectData.CODEC.fieldOf("effect").forGetter(recipe -> EffectData.from(recipe.createEffectInstance().orElseThrow()))
+    ).apply(instance, (ingredients, icon, particle, name, description, radius, effect) ->
+            new FIDiffusingRecipes(UNBOUND_ID, ingredients, icon, particle.orElse(null), name, description,
+                    radius, effect::create, -1)));
+
     @Override
-    public FIDiffusingRecipes fromJson(ResourceLocation id, JsonObject json) {
-        JsonArray inputs = GsonHelper.getAsJsonArray(json, "ingredients");
-        validateInputCount(inputs.size());
-        List<FIDiffusingRecipes.IngredientCount> ingredients = new ArrayList<>(inputs.size());
-        for (JsonElement input : inputs) {
-            ingredients.add(FIDiffusingRecipes.IngredientCount.of(Ingredient.fromJson(input), 1));
-        }
-        return readScent(id, ingredients, json);
+    public MapCodec<FIDiffusingRecipes> codec() {
+        return CODEC;
     }
 
     @Override
-    public FIDiffusingRecipes fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
-        int size = buffer.readVarInt();
-        validateInputCount(size);
-        List<FIDiffusingRecipes.IngredientCount> ingredients = new ArrayList<>(size);
-        for (int index = 0; index < size; index++) {
-            ingredients.add(FIDiffusingRecipes.IngredientCount.of(Ingredient.fromNetwork(buffer), 1));
-        }
-        return readScent(id, ingredients, parseScent(buffer.readUtf()));
+    public StreamCodec<RegistryFriendlyByteBuf, FIDiffusingRecipes> streamCodec() {
+        return net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(CODEC.codec());
     }
 
-    @Override
-    public void toNetwork(FriendlyByteBuf buffer, FIDiffusingRecipes recipe) {
-        buffer.writeVarInt(recipe.ingredients().size());
-        for (FIDiffusingRecipes.IngredientCount input : recipe.ingredients()) {
-            input.ingredient().toNetwork(buffer);
-        }
-        buffer.writeUtf(writeSnapshot(recipe));
-    }
+    private record EffectData(Holder<MobEffect> effect, int duration, int amplifier) {
+        private static final Codec<EffectData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                MobEffect.CODEC.fieldOf("id").forGetter(EffectData::effect),
+                Codec.intRange(1, Integer.MAX_VALUE).fieldOf("duration").forGetter(EffectData::duration),
+                Codec.intRange(0, 255).optionalFieldOf("amplifier", 0).forGetter(EffectData::amplifier)
+        ).apply(instance, EffectData::new));
 
-    static void writeRecipe(JsonObject json, FIDiffusingRecipes recipe) {
-        JsonArray ingredients = new JsonArray();
-        for (FIDiffusingRecipes.IngredientCount input : recipe.ingredients()) {
-            ingredients.add(input.ingredient().toJson());
+        private static EffectData from(MobEffectInstance instance) {
+            return new EffectData(instance.getEffect(), instance.getDuration(), instance.getAmplifier());
         }
-        json.add("ingredients", ingredients);
-        writeScent(json, recipe);
+
+        private MobEffectInstance create() {
+            return new MobEffectInstance(effect, duration, amplifier);
+        }
     }
 
     public static String writeSnapshot(FIDiffusingRecipes recipe) {
@@ -90,7 +96,7 @@ public final class FIDiffusingRecipeSerializer implements RecipeSerializer<FIDif
         json.addProperty("radius", recipe.radius());
 
         MobEffectInstance instance = recipe.createEffectInstance().orElseThrow();
-        ResourceLocation effectId = Objects.requireNonNull(ForgeRegistries.MOB_EFFECTS.getKey(instance.getEffect()));
+        ResourceLocation effectId = instance.getEffect().unwrapKey().orElseThrow().location();
         JsonObject effect = new JsonObject();
         effect.addProperty("id", effectId.toString());
         effect.addProperty("duration", instance.getDuration());
@@ -113,7 +119,7 @@ public final class FIDiffusingRecipeSerializer implements RecipeSerializer<FIDif
 
         JsonObject effectData = GsonHelper.getAsJsonObject(json, "effect");
         ResourceLocation effectId = readId(GsonHelper.getAsString(effectData, "id"), "effect.id");
-        MobEffect effect = ForgeRegistries.MOB_EFFECTS.getValue(effectId);
+        Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.getHolder(effectId).orElse(null);
         if (effect == null) {
             throw new JsonSyntaxException("Unknown diffuser effect: " + effectId);
         }
@@ -125,12 +131,6 @@ public final class FIDiffusingRecipeSerializer implements RecipeSerializer<FIDif
 
         return new FIDiffusingRecipes(id, ingredients, icon, particle, name, description, radius,
                 () -> new MobEffectInstance(effect, duration, amplifier), -1);
-    }
-
-    private static void validateInputCount(int size) {
-        if (size < 1 || size > DiffuserBlockEntity.INPUT_SLOT_COUNT) {
-            throw new JsonSyntaxException("Diffusing recipes require 1-3 ingredient entries");
-        }
     }
 
     private static ResourceLocation readId(String value, String field) {

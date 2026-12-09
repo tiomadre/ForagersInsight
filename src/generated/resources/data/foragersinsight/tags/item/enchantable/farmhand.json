@@ -1,0 +1,11 @@
+{
+  "values": [
+    "minecraft:shears",
+    "foragersinsight:flint_shears",
+    "#minecraft:hoes",
+    {
+      "id": "#c:tools/knife",
+      "required": false
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class HandbasketScreen extends AbstractContainerScreen<HandbasketMenu> {
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation("foragersinsight", "textures/gui/handbasket.png");
+            ResourceLocation.fromNamespaceAndPath("foragersinsight", "textures/gui/handbasket.png");
 
     public HandbasketScreen(HandbasketMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -29,7 +29,6 @@ public class HandbasketScreen extends AbstractContainerScreen<HandbasketMenu> {
 
     @Override
     public void render(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(gui);
         super.render(gui, mouseX, mouseY, partialTicks);
         this.renderTooltip(gui, mouseX, mouseY);
     }

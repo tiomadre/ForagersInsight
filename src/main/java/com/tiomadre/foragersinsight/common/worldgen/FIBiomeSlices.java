@@ -7,7 +7,7 @@ import com.teamabnormals.blueprint.core.util.BiomeUtil;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
@@ -22,7 +22,7 @@ public class FIBiomeSlices {
                     ForagersInsight.rl("dark_woodlands")
             );
 
-    public static void bootstrap(BootstapContext<ModdedBiomeSlice> context) {
+    public static void bootstrap(BootstrapContext<ModdedBiomeSlice> context) {
         var biomes = context.lookup(Registries.BIOME);
 
         context.register(DARK_WOODLANDS, new ModdedBiomeSlice(

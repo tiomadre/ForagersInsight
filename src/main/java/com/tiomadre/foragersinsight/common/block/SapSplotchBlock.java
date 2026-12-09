@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.common.block;
 
+import net.minecraft.world.ItemInteractionResult;
+
 import com.tiomadre.foragersinsight.core.registry.FIItems;
 import com.tiomadre.foragersinsight.core.registry.FIMobEffects;
 import net.minecraft.core.BlockPos;
@@ -60,17 +62,17 @@ public class SapSplotchBlock extends FoliageMatBlock {
             return;
         }
 
-        livingEntity.addEffect(new MobEffectInstance(FIMobEffects.STUCK.get(), STUCK_DURATION, 0, false, true, true));
+        livingEntity.addEffect(new MobEffectInstance(FIMobEffects.STUCK, STUCK_DURATION, 0, false, true, true));
         level.destroyBlock(pos, false);
     }
 
     @Override
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
+    protected ItemInteractionResult useItemOn(ItemStack stack, @NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
                                           @NotNull Player player, @NotNull InteractionHand hand,
                                           @NotNull BlockHitResult hit) {
         ItemStack heldStack = player.getItemInHand(hand);
         if (!heldStack.is(Items.GLASS_BOTTLE)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (!level.isClientSide) {
@@ -88,6 +90,6 @@ public class SapSplotchBlock extends FoliageMatBlock {
             level.destroyBlock(pos, false);
         }
 
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 }

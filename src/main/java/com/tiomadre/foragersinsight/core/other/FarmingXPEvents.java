@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.core.other;
 
+import net.neoforged.fml.common.EventBusSubscriber;
+
 import com.tiomadre.foragersinsight.common.block.BountifulLeavesBlock;
 import com.tiomadre.foragersinsight.common.block.HangingLilacLeavesBlock;
 import com.tiomadre.foragersinsight.common.block.SpruceTipBlock;
@@ -28,11 +30,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import vectorwing.farmersdelight.common.block.MushroomColonyBlock;
 import vectorwing.farmersdelight.common.block.TomatoBlock;
 import vectorwing.farmersdelight.common.item.KnifeItem;
@@ -40,7 +42,7 @@ import net.minecraft.world.entity.animal.Cow;
 
 import java.util.*;
 
-@Mod.EventBusSubscriber(modid = ForagersInsight.MOD_ID)
+@EventBusSubscriber(modid = ForagersInsight.MOD_ID)
 public class FarmingXPEvents {
 
     private static final Map<ResourceKey<Level>, Map<BlockPos, PendingForage>> PENDING_FORAGING_DROPS = new HashMap<>();
@@ -100,7 +102,7 @@ public class FarmingXPEvents {
         if (!isCropBlock(state)) return;
 
         // Gourds attached to stems
-        if (block instanceof StemGrownBlock) {
+        if ((state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN))) {
             boolean connectedToStem = isConnectedToStem(level, pos);
             awardUnifiedXP(level, player, connectedToStem ? 1 : 0, connectedToStem ? 2 : 0, XPSource.CROP, false);
             return;
@@ -119,7 +121,7 @@ public class FarmingXPEvents {
         if (block == Blocks.BAMBOO) {
             return false;
         }
-        return block instanceof CropBlock || block instanceof StemGrownBlock || state.is(BlockTags.CROPS);
+        return block instanceof CropBlock || (state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN)) || state.is(BlockTags.CROPS);
     }
     // Right-Click Harvests
     @SubscribeEvent
@@ -283,7 +285,7 @@ public class FarmingXPEvents {
         int delta = Math.max(0, max - min);
         int val = (delta == 0) ? min : (min + player.getRandom().nextInt(delta));
 
-        if (isForaging && player.hasEffect(FIMobEffects.BLOOM.get())) {
+        if (isForaging && player.hasEffect(FIMobEffects.BLOOM)) {
             val = Math.max(val, 1);
         }
 

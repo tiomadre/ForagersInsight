@@ -1,0 +1,43 @@
+{
+  "values": [
+    "#c:foods/raw_meat",
+    "#c:foods/cooked_meat",
+    "#c:foods/raw_fish",
+    "#c:foods/cooked_fish",
+    "#c:eggs",
+    "#c:leathers",
+    "#c:nuts",
+    "#c:seeds",
+    "#c:crops",
+    "#c:foods/fruit",
+    "#c:foods/vegetable",
+    "#c:crops/mushroom",
+    "#c:flour",
+    "#c:straw",
+    "#c:tree_bark",
+    "#c:ice",
+    "#c:drinks/milk_bucket",
+    "#c:drinks/milk_bottle",
+    {
+      "id": "#c:feathers",
+      "required": false
+    },
+    {
+      "id": "#c:sugar",
+      "required": false
+    },
+    {
+      "id": "#c:drinks/honey",
+      "required": false
+    },
+    {
+      "id": "#minecraft:flowers",
+      "required": false
+    },
+    {
+      "id": "#minecraft:saplings",
+      "required": false
+    },
+    "#foragersinsight:handbasket/other"
+  ]
+}

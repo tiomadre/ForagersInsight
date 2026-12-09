@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.common.block;
 
+import net.minecraft.world.ItemInteractionResult;
+
 import com.tiomadre.foragersinsight.common.block.entity.suspiciouslitter.SuspiciousLitterBlockEntity;
 import com.tiomadre.foragersinsight.common.worldgen.FIBiomes;
 import com.tiomadre.foragersinsight.core.registry.FIBlockEntityTypes;
@@ -90,8 +92,7 @@ public class SuspiciousLitterBlock extends CarpetBlock implements EntityBlock {
     }
 
     @Override
-    public boolean isPathfindable(@NotNull BlockState state, @NotNull BlockGetter level,
-                                  @NotNull BlockPos pos, @NotNull PathComputationType type) {
+    public boolean isPathfindable(@NotNull BlockState state, @NotNull PathComputationType type) {
         return false;
     }
 
@@ -101,14 +102,14 @@ public class SuspiciousLitterBlock extends CarpetBlock implements EntityBlock {
     }
 
     @Override
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level,
+    protected ItemInteractionResult useItemOn(ItemStack stack, @NotNull BlockState state, @NotNull Level level,
                                           @NotNull BlockPos pos, @NotNull Player player,
                                           @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         if (!(player.getItemInHand(hand).getItem() instanceof BrushItem)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide) {
-            return InteractionResult.sidedSuccess(true);
+            return ItemInteractionResult.sidedSuccess(true);
         }
 
         BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -116,7 +117,7 @@ public class SuspiciousLitterBlock extends CarpetBlock implements EntityBlock {
             litterBlockEntity.startBrushing(player, player.getItemInHand(hand));
         }
         player.startUsingItem(hand);
-        return InteractionResult.CONSUME;
+        return ItemInteractionResult.CONSUME;
     }
 
     @Nullable

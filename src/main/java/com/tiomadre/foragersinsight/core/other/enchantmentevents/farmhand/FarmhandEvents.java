@@ -1,5 +1,9 @@
 package com.tiomadre.foragersinsight.core.other.enchantmentevents.farmhand;
 
+import net.minecraft.core.registries.Registries;
+
+import net.neoforged.fml.common.EventBusSubscriber;
+
 import com.tiomadre.foragersinsight.common.block.BountifulLeavesBlock;
 import com.tiomadre.foragersinsight.common.block.RoseCropBlock;
 import com.tiomadre.foragersinsight.common.item.HandbasketItem;
@@ -25,15 +29,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraftforge.common.IForgeShearable;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.common.IShearable;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.items.IItemHandler;
 import vectorwing.farmersdelight.common.block.MushroomColonyBlock;
 
 import java.util.Collection;
@@ -41,7 +43,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-@Mod.EventBusSubscriber(modid = ForagersInsight.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = ForagersInsight.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
 public class FarmhandEvents {
     //checks if player has a handbasket and if item can go in
     private static boolean tryInsertToHandbasket(Player player, ItemStack drop) {
@@ -53,12 +55,7 @@ public class FarmhandEvents {
             if (!(invStack.getItem() instanceof HandbasketItem)) {
                 continue;
             }
-            LazyOptional<IItemHandler> cap = invStack.getCapability(ForgeCapabilities.ITEM_HANDLER);
-            Optional<IItemHandler> resolved = cap.resolve();
-            if (resolved.isEmpty()) {
-                continue;
-            }
-            IItemHandler handler = resolved.get();
+            IItemHandler handler = HandbasketItem.inventory(invStack);
             int totalSlots = handler.getSlots();
             int usedSlots = 0;
             for (int slot = 0; slot < totalSlots; slot++) {
@@ -107,7 +104,7 @@ public class FarmhandEvents {
         if (level == null || level.isClientSide() || player == null) return;
 
         ItemStack tool = player.getMainHandItem();
-        if (tool.getEnchantmentLevel(FIEnchantments.FARMHAND.get()) <= 0) return;
+        if (FIEnchantments.level(player.registryAccess(), FIEnchantments.FARMHAND, tool) <= 0) return;
 
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
@@ -156,7 +153,7 @@ public class FarmhandEvents {
         level.setBlock(pos, replanted, Block.UPDATE_ALL);
 
         // hurts the tool 😞
-        tool.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+        tool.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
     }
     // Shearable on Left Click
     @SubscribeEvent
@@ -164,7 +161,7 @@ public class FarmhandEvents {
         Player player = event.getEntity();
         ItemStack tool = player.getMainHandItem();
         if (!(tool.getItem() instanceof ShearsItem)) return;
-        if (tool.getEnchantmentLevel(FIEnchantments.FARMHAND.get()) <= 0) return;
+        if (FIEnchantments.level(player.registryAccess(), FIEnchantments.FARMHAND, tool) <= 0) return;
 
         Level level = event.getLevel();
         if (level.isClientSide()) return;
@@ -173,13 +170,12 @@ public class FarmhandEvents {
         BlockState state = level.getBlockState(pos);
         Block block = state.getBlock();
 
-        if (!(block instanceof IForgeShearable shearable)) return;
-        if (!shearable.isShearable(tool, level, pos)) return;
+        if (!(block instanceof IShearable shearable)) return;
+        if (!shearable.isShearable(player, tool, level, pos)) return;
 
         event.setCanceled(true);
         ServerLevel server = (ServerLevel) level;
-        int fortuneLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
-        Collection<ItemStack> drops = shearable.onSheared(player, tool, server, pos, fortuneLevel);
+        Collection<ItemStack> drops = shearable.onSheared(player, tool, server, pos);
 
         server.destroyBlock(pos, false);
         for (ItemStack drop : drops) {
@@ -190,14 +186,14 @@ public class FarmhandEvents {
             }
         }
         level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0f, 1.0f);
-        tool.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+        tool.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
     }
     // Shearable on Right Click
     @SubscribeEvent
     public static void onShearRight(RightClickBlock event) {
         Player player = event.getEntity();
         ItemStack tool = player.getMainHandItem();
-        if (tool.getEnchantmentLevel(FIEnchantments.FARMHAND.get()) <= 0) return;
+        if (FIEnchantments.level(player.registryAccess(), FIEnchantments.FARMHAND, tool) <= 0) return;
 
         Level level = event.getLevel();
         if (level.isClientSide()) return;
@@ -219,7 +215,7 @@ public class FarmhandEvents {
             if (!tryInsertToHandbasket(player, drop)) player.drop(drop, false);
             level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0f, 1.0f);
             level.setBlock(pos, state.setValue(BountifulLeavesBlock.AGE, 0), Block.UPDATE_ALL);
-            tool.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+            tool.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
             return;
         }
         // Pumpkin
@@ -231,7 +227,7 @@ public class FarmhandEvents {
             ItemStack seeds = new ItemStack(Items.PUMPKIN_SEEDS, 4);
             if (!tryInsertToHandbasket(player, seeds)) player.drop(seeds, false);
             level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 1.0f, 1.0f);
-            tool.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+            tool.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
             return;
         }
 
@@ -242,7 +238,7 @@ public class FarmhandEvents {
             if (!tryInsertToHandbasket(player, honey)) player.drop(honey, false);
             level.playSound(null, pos, SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0f, 1.0f);
             level.setBlock(pos, state.setValue(BeehiveBlock.HONEY_LEVEL, 0), Block.UPDATE_ALL);
-            tool.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+            tool.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
             return;
         }
         // Mushroom Colony
@@ -252,7 +248,7 @@ public class FarmhandEvents {
             if (!tryInsertToHandbasket(player, drop)) player.drop(drop, false);
             level.playSound(null, pos, SoundEvents.MOOSHROOM_SHEAR, SoundSource.BLOCKS, 1.0f, 1.0f);
             level.setBlock(pos, state.setValue(MushroomColonyBlock.COLONY_AGE, state.getValue(MushroomColonyBlock.COLONY_AGE) - 1), Block.UPDATE_ALL);
-            tool.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+            tool.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
         }
     }
     //replant logic
@@ -290,7 +286,7 @@ public class FarmhandEvents {
 
         level.setBlock(pos, replanted, Block.UPDATE_ALL);
         level.playSound(null, pos, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 0.8f, 1.0f);
-        tool.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+        tool.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
         return true;
     }
 

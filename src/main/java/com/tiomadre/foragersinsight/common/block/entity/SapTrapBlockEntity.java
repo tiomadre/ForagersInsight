@@ -1,5 +1,7 @@
 package com.tiomadre.foragersinsight.common.block.entity;
 
+import net.minecraft.core.HolderLookup;
+
 import com.tiomadre.foragersinsight.core.registry.FIBlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -44,22 +46,22 @@ public class SapTrapBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (!this.bait.isEmpty()) {
-            tag.put(TAG_BAIT, this.bait.save(new CompoundTag()));
+            tag.put(TAG_BAIT, this.bait.saveOptional(registries));
         }
     }
 
     @Override
-    public void load(@NotNull CompoundTag tag) {
-        super.load(tag);
-        this.bait = tag.contains(TAG_BAIT) ? ItemStack.of(tag.getCompound(TAG_BAIT)) : ItemStack.EMPTY;
+    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.bait = tag.contains(TAG_BAIT) ? ItemStack.parseOptional(registries, tag.getCompound(TAG_BAIT)) : ItemStack.EMPTY;
     }
 
     @Override
-    public @NotNull CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     @Nullable

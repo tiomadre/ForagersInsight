@@ -61,7 +61,7 @@ public class TinderConkBlock extends Block implements BonemealableBlock {
         return canGrowOn(level.getBlockState(supportPos));
     }
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (state.getValue(AGE) != MAX_AGE) {
             return InteractionResult.PASS;
         }
@@ -94,7 +94,7 @@ public class TinderConkBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return state.getValue(AGE) < MAX_AGE;
     }
 
@@ -110,9 +110,9 @@ public class TinderConkBlock extends Block implements BonemealableBlock {
 
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.getValue(AGE) < MAX_AGE && random.nextInt(4) == 0 && net.minecraftforge.common.ForgeHooks.onCropsGrowPre(level, pos, state, true)) {
+        if (state.getValue(AGE) < MAX_AGE && random.nextInt(4) == 0 && net.neoforged.neoforge.common.CommonHooks.canCropGrow(level, pos, state, true)) {
             grow(level, pos, state);
-            net.minecraftforge.common.ForgeHooks.onCropsGrowPost(level, pos, state);
+            net.neoforged.neoforge.common.CommonHooks.fireCropGrowPost(level, pos, state);
         }
     }
 

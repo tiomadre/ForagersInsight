@@ -3,18 +3,17 @@ package com.tiomadre.foragersinsight.data.server.recipes;
 import com.tiomadre.foragersinsight.core.registry.FIBlocks;
 import com.tiomadre.foragersinsight.core.registry.FIItems;
 import com.tiomadre.foragersinsight.data.server.tags.FITags;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
 import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.data.builder.CuttingBoardRecipeBuilder;
 
-import java.util.function.Consumer;
 
 import static net.minecraft.world.item.crafting.Ingredient.of;
 
 public class FICrushandCutRecipes {
-    public static void buildRecipes(@NotNull Consumer<FinishedRecipe> consumer) {
+    public static void buildRecipes(@NotNull RecipeOutput consumer) {
         //Chopping Recipes (Axe)
         CuttingBoardRecipeBuilder.cuttingRecipe(of(FIBlocks.LILAC_LOG.get()), of(FITags.ItemTag.TOOLS_AXES), FIBlocks.STRIPPED_LILAC_LOG.get(), 1).addResult(ModItems.TREE_BARK.get()).save(consumer);
 

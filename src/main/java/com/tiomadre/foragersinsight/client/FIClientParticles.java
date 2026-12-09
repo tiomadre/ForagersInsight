@@ -1,17 +1,19 @@
 package com.tiomadre.foragersinsight.client;
 
+import net.neoforged.fml.common.EventBusSubscriber;
+
 import com.tiomadre.foragersinsight.client.particle.DiffuserScentParticleProvider;
 import com.tiomadre.foragersinsight.client.particle.SapDripParticleProvider;
 import com.tiomadre.foragersinsight.client.particle.SuspiciousLitterParticleProvider;
 import com.tiomadre.foragersinsight.core.registry.FIParticleTypes;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import net.minecraft.client.particle.FlameParticle;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = ForagersInsight.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = ForagersInsight.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public class FIClientParticles {
     @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {

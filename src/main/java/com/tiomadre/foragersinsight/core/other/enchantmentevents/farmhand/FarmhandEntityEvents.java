@@ -1,5 +1,9 @@
 package com.tiomadre.foragersinsight.core.other.enchantmentevents.farmhand;
 
+import net.minecraft.world.entity.LivingEntity;
+
+import net.neoforged.fml.common.EventBusSubscriber;
+
 import com.tiomadre.foragersinsight.common.item.HandbasketItem;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import com.tiomadre.foragersinsight.core.registry.FIEnchantments;
@@ -12,16 +16,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.Optional;
 
-@Mod.EventBusSubscriber(modid = ForagersInsight.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = ForagersInsight.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
 public class FarmhandEntityEvents {
 
     @SubscribeEvent
@@ -33,7 +35,7 @@ public class FarmhandEntityEvents {
         InteractionHand hand = event.getHand();
         ItemStack tool = player.getItemInHand(hand);
         if (!(tool.getItem() instanceof ShearsItem)) return;
-        if (tool.getEnchantmentLevel(FIEnchantments.FARMHAND.get()) <= 0) return;
+        if (FIEnchantments.level(player.registryAccess(), FIEnchantments.FARMHAND, tool) <= 0) return;
 
         Entity target = event.getTarget();
         if (!(target instanceof Shearable shearable)) return;
@@ -54,7 +56,7 @@ public class FarmhandEntityEvents {
             dropEntity.discard();
         }
 
-        tool.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+        tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
     }
 
     //Insert into Handbasket
@@ -67,12 +69,7 @@ public class FarmhandEntityEvents {
             if (!(invStack.getItem() instanceof HandbasketItem)) {
                 continue;
             }
-            LazyOptional<IItemHandler> cap = invStack.getCapability(ForgeCapabilities.ITEM_HANDLER);
-            Optional<IItemHandler> resolved = cap.resolve();
-            if (resolved.isEmpty()) {
-                continue;
-            }
-            IItemHandler handler = resolved.get();
+            IItemHandler handler = HandbasketItem.inventory(invStack);
             int totalSlots = handler.getSlots();
             int usedSlots = 0;
             for (int slot = 0; slot < totalSlots; slot++) {
