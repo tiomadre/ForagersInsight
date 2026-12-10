@@ -1,7 +1,5 @@
 package com.tiomadre.foragersinsight.data.client;
 
-import net.minecraft.core.registries.Registries;
-
 import com.tiomadre.foragersinsight.common.block.*;
 import com.tiomadre.foragersinsight.common.block.feasts.RainbowSandwichFeastBlock;
 import com.tiomadre.foragersinsight.common.block.feasts.SliceableCakeBlock;

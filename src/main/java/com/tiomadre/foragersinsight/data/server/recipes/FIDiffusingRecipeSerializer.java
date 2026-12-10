@@ -1,7 +1,5 @@
 package com.tiomadre.foragersinsight.data.server.recipes;
 
-import net.minecraft.core.registries.Registries;
-
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;

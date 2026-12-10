@@ -1,9 +1,6 @@
 package com.tiomadre.foragersinsight.data.server;
 
-import net.minecraft.core.registries.Registries;
-
 import net.minecraft.core.registries.BuiltInRegistries;
-
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
@@ -12,15 +9,12 @@ import com.tiomadre.foragersinsight.data.server.tags.FITags;
 import com.teamabnormals.blueprint.common.advancement.modification.AdvancementModifierProvider;
 import com.teamabnormals.blueprint.common.advancement.modification.modifiers.CriteriaModifier;
 import net.minecraft.advancements.critereon.ConsumeItemTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;

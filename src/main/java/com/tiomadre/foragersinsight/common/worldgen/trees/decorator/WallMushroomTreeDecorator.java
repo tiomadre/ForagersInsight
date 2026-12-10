@@ -1,6 +1,5 @@
 package com.tiomadre.foragersinsight.common.worldgen.trees.decorator;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.tiomadre.foragersinsight.common.block.WallMushroomBlock;
 import com.tiomadre.foragersinsight.core.registry.FIBlocks;

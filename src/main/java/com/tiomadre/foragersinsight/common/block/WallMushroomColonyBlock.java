@@ -16,7 +16,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import vectorwing.farmersdelight.common.block.MushroomColonyBlock;
 import vectorwing.farmersdelight.common.tag.ModTags;
 
-import java.util.function.Supplier;
+
 import net.minecraft.world.item.Item;
 
 public class WallMushroomColonyBlock extends MushroomColonyBlock {

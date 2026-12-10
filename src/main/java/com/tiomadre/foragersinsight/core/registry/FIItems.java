@@ -1,8 +1,5 @@
 package com.tiomadre.foragersinsight.core.registry;
 
-import net.minecraft.core.registries.Registries;
-
-
 import com.teamabnormals.blueprint.common.item.BlueprintBoatItem;
 import com.tiomadre.foragersinsight.common.item.*;
 import com.tiomadre.foragersinsight.common.item.MilkBucketItem;

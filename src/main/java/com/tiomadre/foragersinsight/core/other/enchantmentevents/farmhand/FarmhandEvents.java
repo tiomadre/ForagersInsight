@@ -1,7 +1,5 @@
 package com.tiomadre.foragersinsight.core.other.enchantmentevents.farmhand;
 
-import net.minecraft.core.registries.Registries;
-
 import net.neoforged.fml.common.EventBusSubscriber;
 
 import com.tiomadre.foragersinsight.common.block.BountifulLeavesBlock;
@@ -14,11 +12,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,7 +29,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickB
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.items.IItemHandler;
 import vectorwing.farmersdelight.common.block.MushroomColonyBlock;
 

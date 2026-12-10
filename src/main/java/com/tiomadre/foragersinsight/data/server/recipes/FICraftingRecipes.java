@@ -3,7 +3,6 @@ package com.tiomadre.foragersinsight.data.server.recipes;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import com.tiomadre.foragersinsight.core.registry.FIBlocks;
 import com.tiomadre.foragersinsight.core.registry.FIItems;
-import com.tiomadre.foragersinsight.core.registry.FIRecipeSerializers;
 import com.tiomadre.foragersinsight.data.server.tags.FITags;
 import static com.tiomadre.foragersinsight.core.registry.FIBlocks.*;
 import static com.tiomadre.foragersinsight.core.registry.FIItems.*;
@@ -26,7 +25,6 @@ import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.tag.CommonTags;
 
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 
 public class FICraftingRecipes extends BlueprintRecipeProvider {
     public FICraftingRecipes(GatherDataEvent e) {

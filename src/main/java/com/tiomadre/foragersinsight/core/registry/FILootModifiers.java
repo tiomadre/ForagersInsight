@@ -1,9 +1,6 @@
 package com.tiomadre.foragersinsight.core.registry;
 
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
-
-import net.minecraft.core.registries.Registries;
-
 import com.tiomadre.foragersinsight.common.serializeable.loot.ReplaceItemModifier;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
 import com.mojang.serialization.MapCodec;

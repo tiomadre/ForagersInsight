@@ -18,10 +18,7 @@ import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.items.IItemHandler;
-
-import java.util.Optional;
 
 @EventBusSubscriber(modid = ForagersInsight.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
 public class FarmhandEntityEvents {

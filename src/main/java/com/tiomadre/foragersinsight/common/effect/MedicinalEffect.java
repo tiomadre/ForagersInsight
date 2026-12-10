@@ -3,8 +3,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.AttributeMap;
-import org.jetbrains.annotations.NotNull;
 
 public class MedicinalEffect extends MobEffect {
     //This effect removes any Poison and Wither effects on the affected unit and heals per effect removed.

@@ -15,6 +15,9 @@
   "slots": [
     "mainhand"
   ],
-  "supported_items": "#foragersinsight:enchantable/farmhand",
+  "supported_items": {
+    "type": "foragersinsight:farmhand_tools",
+    "items": "#foragersinsight:enchantable/farmhand"
+  },
   "weight": 5
 }

@@ -1,7 +1,5 @@
 package com.tiomadre.foragersinsight.common.worldgen.feature;
 
-import net.minecraft.core.registries.Registries;
-
 import com.mojang.serialization.Codec;
 import com.tiomadre.foragersinsight.common.block.HollowLogBlock;
 import com.tiomadre.foragersinsight.common.block.WallMushroomBlock;

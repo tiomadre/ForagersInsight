@@ -2,7 +2,6 @@ package com.tiomadre.foragersinsight.core;
 
 import com.tiomadre.foragersinsight.data.server.FIAdvancementData;
 import com.tiomadre.foragersinsight.data.server.recipes.FIDiffusingRecipes;
-import com.tiomadre.foragersinsight.core.registry.FIEnchantments;
 import com.tiomadre.foragersinsight.core.other.FIClientCompat;
 import com.tiomadre.foragersinsight.core.registry.FICompostable;
 import com.tiomadre.foragersinsight.core.registry.*;
@@ -38,6 +37,7 @@ public class ForagersInsight {
 		REGISTRY_HELPER.register(bus);
 		FIBoatTypes.register();
 		FIAdvancementCriteria.TRIGGERS.register(bus);
+		FIEnchantments.register(bus);
 		FIWoodTypes.register();
 		FIBiomeFeatures.register(bus);
 		FIBlockEntityTypes.register(bus);

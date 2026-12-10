@@ -1,7 +1,5 @@
 package com.tiomadre.foragersinsight.common.serializeable.loot;
 
-import net.minecraft.core.registries.Registries;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import com.google.common.base.Suppliers;

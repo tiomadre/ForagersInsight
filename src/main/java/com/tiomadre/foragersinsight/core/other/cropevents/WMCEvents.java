@@ -1,9 +1,6 @@
 package com.tiomadre.foragersinsight.core.other.cropevents;
 
-import net.minecraft.core.registries.Registries;
-
 import net.neoforged.fml.common.EventBusSubscriber;
-
 import com.tiomadre.foragersinsight.common.block.WallMushroomBlock;
 import com.tiomadre.foragersinsight.common.block.WallMushroomColonyBlock;
 import com.tiomadre.foragersinsight.core.ForagersInsight;
@@ -24,7 +21,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import vectorwing.farmersdelight.common.block.MushroomColonyBlock;
 import vectorwing.farmersdelight.common.registry.ModBlocks;

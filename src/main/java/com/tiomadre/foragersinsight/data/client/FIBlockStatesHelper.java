@@ -1,7 +1,5 @@
 package com.tiomadre.foragersinsight.data.client;
 
-import net.minecraft.core.registries.Registries;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import com.tiomadre.foragersinsight.core.ForagersInsight;

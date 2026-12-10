@@ -7,7 +7,6 @@ import com.tiomadre.foragersinsight.core.registry.FIMobEffects;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 
 @EventBusSubscriber(modid = ForagersInsight.MOD_ID, value = Dist.CLIENT)
 public class StuckEffectClientside {

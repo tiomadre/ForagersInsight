@@ -1,8 +1,5 @@
 package com.tiomadre.foragersinsight.core.registry;
 
-import net.minecraft.core.registries.Registries;
-
-
 import com.teamabnormals.blueprint.common.block.sign.BlueprintCeilingHangingSignBlock;
 import com.teamabnormals.blueprint.common.block.sign.BlueprintStandingSignBlock;
 import com.teamabnormals.blueprint.common.block.sign.BlueprintWallHangingSignBlock;

@@ -1,7 +1,5 @@
 package com.tiomadre.foragersinsight.core.mixin;
 
-
-
 import com.tiomadre.foragersinsight.common.block.HollowLogBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;

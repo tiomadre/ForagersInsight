@@ -1,6 +1,5 @@
 package com.tiomadre.foragersinsight.common.worldgen.trees.foliage;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.tiomadre.foragersinsight.core.registry.FIFoliagePlacerType;

@@ -8,7 +8,6 @@ import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Supplier;
 
 public class SandyFlowerBlock extends FlowerBlock {
     public SandyFlowerBlock(net.minecraft.core.Holder<MobEffect> effect, int effectDuration, Properties properties) {

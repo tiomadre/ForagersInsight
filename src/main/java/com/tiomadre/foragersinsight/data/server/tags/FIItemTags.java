@@ -1,7 +1,5 @@
 package com.tiomadre.foragersinsight.data.server.tags;
 
-import net.minecraft.core.registries.Registries;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import com.tiomadre.foragersinsight.core.ForagersInsight;
@@ -46,6 +44,7 @@ public class FIItemTags extends ItemTagsProvider {
         this.tag(ItemTags.TALL_FLOWERS).add(FIBlocks.ROSELLE_BUSH.get().asItem(), FIBlocks.TALL_BEACH_ROSE_BUSH.get().asItem());
         this.tag(ItemTags.FLOWERS).add(FIBlocks.ROSELLE_BUSH.get().asItem(), FIBlocks.STOUT_BEACH_ROSE_BUSH.get().asItem(), FIBlocks.TALL_BEACH_ROSE_BUSH.get().asItem(), FIBlocks.GHOST_PIPE.get().asItem());
         this.tag(WOLF_PREY).add(FIItems.RAW_RABBIT_LEG.get());
+        this.tag(ItemTags.WOLF_FOOD).add(FIItems.RAW_RABBIT_LEG.get(), FIItems.COOKED_RABBIT_LEG.get());
 
         this.tag(WILD_FLOWER_DROPS).add(FIItems.ROSE_HIP.get(), FIItems.LILAC_BLOOM.get(), FIItems.POPPY_SEEDS.get(), FIItems.DANDELION_ROOT.get(), FIItems.ROSELLE_CALYX.get());
 
