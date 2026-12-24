@@ -10,7 +10,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerCopySlot;
 import org.jetbrains.annotations.NotNull;
 
 public class HandbasketMenu extends AbstractContainerMenu {
@@ -42,7 +42,7 @@ public class HandbasketMenu extends AbstractContainerMenu {
                 int index = col + row * BASKET_COLS;
                 int x = BASKET_START_X + col * SLOT_SIZE + SHIFT_X;
                 int y = BASKET_START_Y + row * SLOT_SIZE + SHIFT_Y;
-                addSlot(new SlotItemHandler(basketInv, index, x, y) {
+                addSlot(new ItemHandlerCopySlot(basketInv, index, x, y) {
                     @Override
                     public boolean mayPlace(@NotNull ItemStack stack) {
                         return stack.is(FITags.ItemTag.HANDBASKET_ALLOWED);

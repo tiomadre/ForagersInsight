@@ -26,7 +26,8 @@ public class HandbasketItem extends Item {
         return new ComponentItemHandler(stack, DataComponents.CONTAINER, 10) {
             @Override
             public boolean isItemValid(int slot, ItemStack input) {
-                return !(input.getItem() instanceof HandbasketItem) && input.is(FITags.ItemTag.HANDBASKET_ALLOWED);
+                return input.isEmpty() || (!(input.getItem() instanceof HandbasketItem)
+                        && input.is(FITags.ItemTag.HANDBASKET_ALLOWED));
             }
         };
     }
