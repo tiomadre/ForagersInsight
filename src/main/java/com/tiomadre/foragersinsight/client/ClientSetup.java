@@ -96,6 +96,7 @@ public class ClientSetup {
                     }
 
                     return switch (state.getValue(SuspiciousLitterBlock.FOLIAGE)) {
+                        case FLOWER -> -1;
                         case SPRUCE -> FoliageColor.getEvergreenColor();
                         case BIRCH -> FoliageColor.getBirchColor();
                         default -> level != null && pos != null
